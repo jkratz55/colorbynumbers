@@ -1,0 +1,27 @@
+{
+  "id": "planet",
+  "title": "Planet",
+  "category": "space",
+  "palette": {
+    "O": "#D84315",
+    "a": "#FFB74D",
+    "c": "#FFE0B2",
+    "u": "#CE93D8",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".y.....aaaaaa.......",
+    ".....aaaaaaaaaa...y.",
+    "....aaaaaaaaaaaa....",
+    "...OOOOOOOOOOOOOO...",
+    "...aaaaaaaaaaaaaa...",
+    ".uuaaaaaaaaaaaaaauu.",
+    "uu.cccccccccccccc.uu",
+    ".uuuuuuuuuuuuuuuuuu.",
+    "...aaaaaaaaaaaaaa...",
+    "...OOOOOOOOOOOOOO...",
+    "....aaaaaaaaaaaa....",
+    "..y..aaaaaaaaaa.....",
+    ".......aaaaaa....y.."
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "tree",
+  "title": "Apple Tree",
+  "category": "nature",
+  "palette": {
+    "G": "#1B5E20",
+    "g": "#43A047",
+    "h": "#8D6E63",
+    "l": "#9CCC65",
+    "r": "#E53935"
+  },
+  "rows": [
+    "....GGGGGG....",
+    "..GGggggggGG..",
+    ".GgglgggglggG.",
+    ".GglgggggglgG.",
+    "GgggrggggrgggG",
+    "GggggggggggggG",
+    "GgrggggggggrgG",
+    "GgggglgglggggG",
+    ".GggggggggggG.",
+    ".GGggggggggGG.",
+    "..GGGGhhGGGG..",
+    "......hh......",
+    "......hh......",
+    "......hh......",
+    ".....hhhh....."
+  ]
+}

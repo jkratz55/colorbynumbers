@@ -1,0 +1,35 @@
+{
+  "id": "robot",
+  "title": "Robot",
+  "category": "fun",
+  "palette": {
+    "X": "#CFD8DC",
+    "d": "#546E7A",
+    "k": "#212121",
+    "r": "#E53935",
+    "s": "#4FC3F7",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".......rr.......",
+    ".......dd.......",
+    "..dddddddddddd..",
+    "..dXXXXXXXXXXd..",
+    "..dXssXXXXssXd..",
+    "..dXssXXXXssXd..",
+    "..dXXXXXXXXXXd..",
+    "..dXXkkkkkkXXd..",
+    "..dXXXXXXXXXXd..",
+    "..dddddddddddd..",
+    "......dddd......",
+    ".dddddddddddddd.",
+    "dXdXXXXXXXXXXdXd",
+    "dXdXXryXXyrXXdXd",
+    "dXdXXXXXXXXXXdXd",
+    "dXdXXssssssXXdXd",
+    ".d.dXXXXXXXXd.d.",
+    "...dddddddddd...",
+    "....dXd..dXd....",
+    "...dddd..dddd..."
+  ]
+}

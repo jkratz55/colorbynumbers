@@ -1,0 +1,28 @@
+{
+  "id": "cat",
+  "title": "Cat",
+  "category": "animals",
+  "palette": {
+    "H": "#4E342E",
+    "c": "#FFE0B2",
+    "k": "#212121",
+    "l": "#9CCC65",
+    "o": "#FB8C00",
+    "p": "#F06292"
+  },
+  "rows": [
+    ".HH..........HH.",
+    "HopH........HpoH",
+    "HoopH......HpooH",
+    "HooooHHHHHHooooH",
+    "HooooooooooooooH",
+    "HoollkooookllooH",
+    "HoollkooookllooH",
+    "HoooooccccoooooH",
+    "HooocccppcccoooH",
+    "HoooccHccHccoooH",
+    ".HoocccHHcccooH.",
+    "..HHooooooooHH..",
+    "....HHHHHHHH...."
+  ]
+}

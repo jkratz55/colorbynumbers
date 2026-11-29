@@ -1,0 +1,30 @@
+{
+  "id": "fox",
+  "title": "Fox",
+  "category": "animals",
+  "palette": {
+    "H": "#4E342E",
+    "k": "#212121",
+    "o": "#FB8C00",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "H..................H",
+    "HH................HH",
+    "HoH..............HoH",
+    "HowH............HwoH",
+    "HowoH..........HowoH",
+    "HoowoHHHHHHHHHHowooH",
+    "HooooooooooooooooooH",
+    "HooooooooooooooooooH",
+    "HookkooooooooookkooH",
+    "HwokkooooooooookkowH",
+    "HwwoooooooooooooowwH",
+    "HwwwoooooooooooowwwH",
+    ".HwwwwoooooooowwwwH.",
+    "..HwwwwwoooowwwwwH..",
+    "...HwwwwkkkkwwwwH...",
+    "....HwwwwkkwwwwH....",
+    ".....HHHHHHHHHH....."
+  ]
+}

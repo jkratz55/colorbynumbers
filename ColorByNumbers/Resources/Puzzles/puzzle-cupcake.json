@@ -1,0 +1,28 @@
+{
+  "id": "cupcake",
+  "title": "Cupcake",
+  "category": "food",
+  "palette": {
+    "P": "#F8BBD0",
+    "b": "#1E88E5",
+    "p": "#F06292",
+    "r": "#E53935",
+    "s": "#4FC3F7",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "......rr......",
+    ".....rrrr.....",
+    "....pppppp....",
+    "..pppppppppp..",
+    ".ppPppppppPpp.",
+    ".ppppyppypppp.",
+    "ppyppppppppypp",
+    "pppppppppppppp",
+    "sbsbsbssbsbsbs",
+    "sbsbsbssbsbsbs",
+    ".bsbsbssbsbsb.",
+    ".bsbsbssbsbsb.",
+    ".bsbsbssbsbsb."
+  ]
+}

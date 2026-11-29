@@ -1,0 +1,29 @@
+{
+  "id": "rainbow",
+  "title": "Rainbow",
+  "category": "nature",
+  "palette": {
+    "S": "#B3E5FC",
+    "b": "#1E88E5",
+    "g": "#43A047",
+    "o": "#FB8C00",
+    "r": "#E53935",
+    "v": "#AB47BC",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".......rrrrrrrrrr.......",
+    ".....rrrrrrrrrrrrrr.....",
+    "....rrrrrrrrrrrrrrrr....",
+    "..rrrrrroooooooorrrrrr..",
+    "..rrrrooyyyyyyyyoorrrr..",
+    ".rrrroyyggggggggyyorrrr.",
+    "rrrroyygbbbbbbbbgyyorrrr",
+    "rrroyygbbvvvvvvbbgyyorrr",
+    "rrroygbvv......vvbgyorrr",
+    "rroygbbv........vbbgyorr",
+    "rSSSgbv..........vbgSSSr",
+    "SSSSSbv..........vbSSSSS",
+    "SSSSSbv..........vbSSSSS"
+  ]
+}

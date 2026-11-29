@@ -1,0 +1,34 @@
+{
+  "id": "balloon",
+  "title": "Hot Air Balloon",
+  "category": "vehicles",
+  "palette": {
+    "H": "#4E342E",
+    "b": "#1E88E5",
+    "e": "#D7CCC8",
+    "h": "#8D6E63",
+    "r": "#E53935",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".....byyyyb.....",
+    "...rbbyyyybbr...",
+    "..rrbbyyyybbrr..",
+    ".yrrbbyyyybbrry.",
+    "yyrrbbyyyybbrryy",
+    "yyrrbbyyyybbrryy",
+    "yyrrbbyyyybbrryy",
+    "yyrrbbyyyybbrryy",
+    ".yrrbbyyyybbrry.",
+    "..rrbbyyyybbrr..",
+    "...rbbyyyybbr...",
+    "....bbyyyybb....",
+    "....H......H....",
+    ".....H....H.....",
+    ".....H....H.....",
+    ".....hhhhhh.....",
+    ".....eheehe.....",
+    ".....hehheh.....",
+    ".....hhhhhh....."
+  ]
+}

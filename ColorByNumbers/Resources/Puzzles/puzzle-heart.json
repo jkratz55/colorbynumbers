@@ -1,0 +1,24 @@
+{
+  "id": "heart",
+  "title": "Heart",
+  "category": "fun",
+  "palette": {
+    "P": "#F8BBD0",
+    "R": "#B71C1C",
+    "r": "#E53935"
+  },
+  "rows": [
+    "..RRR...RRR..",
+    ".RrrrR.RrrrR.",
+    "RrPPrrRrrrrrR",
+    "RrPrrrrrrrrrR",
+    "RrrrrrrrrrrrR",
+    "RrrrrrrrrrrrR",
+    ".RrrrrrrrrrR.",
+    "..RrrrrrrrR..",
+    "...RrrrrrR...",
+    "....RrrrR....",
+    ".....RrR.....",
+    "......R......"
+  ]
+}

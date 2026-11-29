@@ -1,0 +1,29 @@
+{
+  "id": "apple",
+  "title": "Apple",
+  "category": "food",
+  "palette": {
+    "H": "#4E342E",
+    "P": "#F8BBD0",
+    "R": "#B71C1C",
+    "g": "#43A047",
+    "r": "#E53935"
+  },
+  "rows": [
+    ".......H.gg...",
+    "......H.ggg...",
+    "..RRR.H.RRR...",
+    ".RrrrRHRrrrR..",
+    "RrrrrrRrrrrrR.",
+    "RrPPrrrrrrrrR.",
+    "RrPrrrrrrrrrR.",
+    "RrrrrrrrrrrrR.",
+    "RrrrrrrrrrrrR.",
+    "RrrrrrrrrrrrR.",
+    ".RrrrrrrrrrR..",
+    ".RrrrrrrrrrR..",
+    "..RrrrrrrrR...",
+    "...RRrrrRR....",
+    ".....RRR......"
+  ]
+}

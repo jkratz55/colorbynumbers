@@ -1,0 +1,33 @@
+{
+  "id": "ice-cream",
+  "title": "Ice Cream",
+  "category": "food",
+  "palette": {
+    "O": "#D84315",
+    "a": "#FFB74D",
+    "p": "#F06292",
+    "r": "#E53935",
+    "t": "#4DB6AC",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "....rr....",
+    "....rr....",
+    "..pppppp..",
+    ".pppppppp.",
+    ".pwppppwp.",
+    ".pppppppp.",
+    "tttttttttt",
+    "ttwttttwtt",
+    "tttttttttt",
+    "tttttttttt",
+    "aaaaaaaaaa",
+    ".OaaOOaaO.",
+    ".aOaaaaOa.",
+    "..aOaaOa..",
+    "..OaaaaO..",
+    "...OaaO...",
+    "...aOOa...",
+    "....aa...."
+  ]
+}

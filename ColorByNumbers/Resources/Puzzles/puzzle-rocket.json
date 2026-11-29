@@ -1,0 +1,36 @@
+{
+  "id": "rocket",
+  "title": "Rocket",
+  "category": "space",
+  "palette": {
+    "X": "#CFD8DC",
+    "d": "#546E7A",
+    "o": "#FB8C00",
+    "r": "#E53935",
+    "s": "#4FC3F7",
+    "x": "#90A4AE",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".....dd.....",
+    "....drrd....",
+    "...drrrrd...",
+    "...drrrrd...",
+    "..drrrrrrd..",
+    "..dXXXXXXd..",
+    "..dXXXXXXd..",
+    "..dXddddXd..",
+    "..dXdssdXd..",
+    "..dXdssdXd..",
+    "..dXddddXd..",
+    "..dXXXXXXd..",
+    ".ddXXXXXXdd.",
+    "drdXXXXXXdrd",
+    "drdXXXXXXdrd",
+    "drdxxxxxxdrd",
+    "dd.dddddd.dd",
+    "...yooooy...",
+    "....yooy....",
+    ".....yy....."
+  ]
+}

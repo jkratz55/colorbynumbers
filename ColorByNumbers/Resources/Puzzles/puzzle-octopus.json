@@ -1,0 +1,29 @@
+{
+  "id": "octopus",
+  "title": "Octopus",
+  "category": "sea",
+  "palette": {
+    "V": "#6A1B9A",
+    "k": "#212121",
+    "u": "#CE93D8",
+    "v": "#AB47BC",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "....VVVVVVVVVV....",
+    "..VVvvvvvvvvvvVV..",
+    ".VvvvvvvvvvvvvvvV.",
+    ".VvvuvvvvvvvvuvvV.",
+    "VvvvvwwvvvvwwvvvvV",
+    "VvvvvwkvvvvkwvvvvV",
+    "VvvvvwwvvvvwwvvvvV",
+    "VvvvvvvVvvVvvvvvvV",
+    "VvvvvvvvVVvvvvvvvV",
+    ".VvvvvvvvvvvvvvvV.",
+    ".vv.vvv.vv.vvv.vv.",
+    ".vv.vvv.vv.vvv.vv.",
+    "vvV.vvV.vv.Vvv.Vvv",
+    "vV..VV..VV..VV..Vv",
+    "V................V"
+  ]
+}

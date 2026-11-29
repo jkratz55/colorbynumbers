@@ -1,0 +1,38 @@
+{
+  "id": "owl",
+  "title": "Owl",
+  "category": "animals",
+  "palette": {
+    "H": "#4E342E",
+    "c": "#FFE0B2",
+    "e": "#D7CCC8",
+    "h": "#8D6E63",
+    "k": "#212121",
+    "o": "#FB8C00",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    ".HH..............HH.",
+    ".HhH............HhH.",
+    ".HhhHHHHHHHHHHHHhhH.",
+    ".HhhhhhhhhhhhhhhhhH.",
+    "HhhhwwwwhhhhwwwwhhhH",
+    "HhhwwwwwwhhwwwwwwhhH",
+    "HhhwwkkwwhhwwkkwwhhH",
+    "HhhwwkkwwoowwkkwwhhH",
+    "HhhwwwwwwoowwwwwwhhH",
+    "HhhhwwwwoooowwwwhhhH",
+    "HhhhhhhhhoohhhhhhhhH",
+    "HehhcccccccccccchheH",
+    "HeehcchcccccchccheeH",
+    "HeeehccccccccccheeeH",
+    "HeeehcchcccchccheeeH",
+    "HeeehccccccccccheeeH",
+    "HeehccchcccchcccheeH",
+    ".HehccccccccccccheH.",
+    ".HHhhcccccccccchhHH.",
+    "..HHhhhhhhhhhhhhHH..",
+    "...HHHHHHHHHHHHHH...",
+    "....ooo......ooo...."
+  ]
+}

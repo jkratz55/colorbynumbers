@@ -1,0 +1,25 @@
+{
+  "id": "alien",
+  "title": "Alien",
+  "category": "space",
+  "palette": {
+    "G": "#1B5E20",
+    "k": "#212121",
+    "l": "#9CCC65",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    ".l..........l.",
+    "..G........G..",
+    "...GGGGGGGG...",
+    ".GGllllllllGG.",
+    "GllllllllllllG",
+    "GlkkkllllkkklG",
+    "GlkkwllllwkklG",
+    "GllkkllllkkllG",
+    "GllllllllllllG",
+    ".GllllkkllllG.",
+    "..GllllllllG..",
+    "...GGGGGGGG..."
+  ]
+}

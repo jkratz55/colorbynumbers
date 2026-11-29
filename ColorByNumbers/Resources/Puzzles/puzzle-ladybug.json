@@ -1,0 +1,26 @@
+{
+  "id": "ladybug",
+  "title": "Ladybug",
+  "category": "animals",
+  "palette": {
+    "k": "#212121",
+    "r": "#E53935",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "..k........k..",
+    "...k.kkkk.k...",
+    "...kwkkkkwk...",
+    "...kkkkkkkk...",
+    "...rrrkkrrr...",
+    ".rrrrrkkrrrrr.",
+    "rrkkrrkkrrkkrr",
+    "rrkkrrkkrrkkrr",
+    "rrrrrrkkrrrrrr",
+    "rrrkkrkkrkkrrr",
+    "rrrkkrkkrkkrrr",
+    ".rrrrrkkrrrrr.",
+    "..rrrrkkrrrr..",
+    "....rrkkrr...."
+  ]
+}

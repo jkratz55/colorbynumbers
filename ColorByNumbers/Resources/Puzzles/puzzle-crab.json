@@ -1,0 +1,24 @@
+{
+  "id": "crab",
+  "title": "Crab",
+  "category": "sea",
+  "palette": {
+    "R": "#B71C1C",
+    "k": "#212121",
+    "r": "#E53935",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    ".RR...ww..ww...RR.",
+    "RrrR..wk..kw..RrrR",
+    "Rr.R..R....R..R.rR",
+    "RrrR..R....R..RrrR",
+    ".RrR.RRRRRRRR.RrR.",
+    "..RRRrrrrrrrrRRR..",
+    "...RrrrrrrrrrrR...",
+    ".RRRrrrrrrrrrrRRR.",
+    "R..RrrrkkkkrrrR..R",
+    ".RR.RRRRRRRRRR.RR.",
+    "R..R..........R..R"
+  ]
+}

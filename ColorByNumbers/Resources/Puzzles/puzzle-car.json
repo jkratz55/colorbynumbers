@@ -1,0 +1,23 @@
+{
+  "id": "car",
+  "title": "Car",
+  "category": "vehicles",
+  "palette": {
+    "S": "#B3E5FC",
+    "k": "#212121",
+    "r": "#E53935",
+    "x": "#90A4AE",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "....rrrrrrrr......",
+    "...rSSSrSSSSr.....",
+    "..rSSSSrSSSSSr....",
+    ".rrrrrrrrrrrrrrrr.",
+    "rrrrrrrrrrrrrrrrry",
+    "rrrrrrrrrrrrrrrrrr",
+    "rrkkkkrrrrrrkkkkrr",
+    "..kxxk......kxxk..",
+    "..kkkk......kkkk.."
+  ]
+}

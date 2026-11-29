@@ -1,0 +1,30 @@
+{
+  "id": "sailboat",
+  "title": "Sailboat",
+  "category": "vehicles",
+  "palette": {
+    "H": "#4E342E",
+    "W": "#FFF8E1",
+    "b": "#1E88E5",
+    "h": "#8D6E63",
+    "r": "#E53935",
+    "s": "#4FC3F7",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".......Hy.......",
+    ".......Hyy......",
+    "......WHr.......",
+    ".....WWHrr......",
+    "....WWWHrrr.....",
+    "...WWWWHrrrr....",
+    "..WWWWWHrrrrr...",
+    ".WWWWWWHrrrrrr..",
+    ".......H........",
+    ".hhhhhhhhhhhhhh.",
+    "..hhhhhhhhhhhh..",
+    "...hhhhhhhhhh...",
+    "bsbsbsbsbsbsbsbs",
+    "bbbbbbbbbbbbbbbb"
+  ]
+}

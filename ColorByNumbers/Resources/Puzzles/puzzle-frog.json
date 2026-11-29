@@ -1,0 +1,27 @@
+{
+  "id": "frog",
+  "title": "Frog",
+  "category": "animals",
+  "palette": {
+    "G": "#1B5E20",
+    "L": "#DCEDC8",
+    "g": "#43A047",
+    "k": "#212121",
+    "p": "#F06292",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "..GGGG....GGGG..",
+    ".GwwwwG..GwwwwG.",
+    ".GwwkkG..GkkwwG.",
+    ".GwwkkG..GkkwwG.",
+    "GGwwwwGGGGwwwwGG",
+    "GgGGGGggggGGGGgG",
+    "GggggggggggggggG",
+    "GgpggggggggggpgG",
+    "GggGggggggggGggG",
+    "GgggGGGGGGGGgggG",
+    ".GggLLLLLLLLggG.",
+    "..GGGGGGGGGGGG.."
+  ]
+}

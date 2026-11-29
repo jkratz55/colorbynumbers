@@ -1,0 +1,29 @@
+{
+  "id": "flower",
+  "title": "Flower",
+  "category": "nature",
+  "palette": {
+    "g": "#43A047",
+    "l": "#9CCC65",
+    "p": "#F06292",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "....pppppp....",
+    "...pppppppp...",
+    ".pppppppppppp.",
+    "ppppyyyyyypppp",
+    "pppyyyyyyyyppp",
+    "pppyyyyyyyyppp",
+    "ppppyyyyyypppp",
+    ".pppppppppppp.",
+    "...pppppppp...",
+    "....pppppp....",
+    "......gg......",
+    "..ll..gg..ll..",
+    ".llll.gg.llll.",
+    "..llllggllll..",
+    "......gg......",
+    "......gg......"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "train",
+  "title": "Train",
+  "category": "vehicles",
+  "palette": {
+    "B": "#0D47A1",
+    "X": "#CFD8DC",
+    "b": "#1E88E5",
+    "k": "#212121",
+    "r": "#E53935",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "...............XXX....",
+    ".rrrrrrrrr......XX....",
+    "..bbbbbbb......kk.....",
+    "..byyybbb......kk.....",
+    "..byyybbb.....kkkk....",
+    "..byyybbbbbbbbbbbbbb..",
+    "..bbbbbbbbbbbbbbbbbby.",
+    "..bbbbbbbbbbbbbbbbbbb.",
+    "..BBBBBBBBBBBBBBBBBBB.",
+    "..bbbbbbbbbbbbbbbbbbbr",
+    "..kkkk..kkkk..kkkk....",
+    "..krrk..krrk..krrk....",
+    "..kkkk..kkkk..kkkk...."
+  ]
+}

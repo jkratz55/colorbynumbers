@@ -1,0 +1,29 @@
+{
+  "id": "sun",
+  "title": "Sun",
+  "category": "nature",
+  "palette": {
+    "k": "#212121",
+    "o": "#FB8C00",
+    "p": "#F06292",
+    "y": "#FDD835"
+  },
+  "rows": [
+    ".......oo.......",
+    ".o.....oo.....o.",
+    "..o..........o..",
+    ".....yyyyyy.....",
+    "....yyyyyyyy....",
+    "...yyyyyyyyyy...",
+    "...yykyyyykyy...",
+    "oo.yyyyyyyyyy.oo",
+    "oo.ypyyyyyypy.oo",
+    "...yyykyykyyy...",
+    "...yyyykkyyyy...",
+    "....yyyyyyyy....",
+    ".....yyyyyy.....",
+    "..o..........o..",
+    ".o.....oo.....o.",
+    ".......oo......."
+  ]
+}

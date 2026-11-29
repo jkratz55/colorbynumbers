@@ -1,0 +1,27 @@
+{
+  "id": "whale",
+  "title": "Whale",
+  "category": "sea",
+  "palette": {
+    "B": "#0D47A1",
+    "S": "#B3E5FC",
+    "b": "#1E88E5",
+    "k": "#212121",
+    "s": "#4FC3F7",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "....s.s.............",
+    ".....s.........BB.BB",
+    "...BBBBBBBB....BbbbB",
+    "..BbbbbbbbbBB...BbB.",
+    ".BbbbbbbbbbbbBBBbB..",
+    "BbbbbbbbbbbbbbbbbB..",
+    "BbwkbbbbbbbbbbbbB...",
+    "BbbbbbbbbbbbbbbBB...",
+    "BSSbbbbbbbbbbbB.....",
+    "BSSSSSbbbbbbBB......",
+    ".BSSSSSSSSSBB.......",
+    "..BBBBBBBBB........."
+  ]
+}

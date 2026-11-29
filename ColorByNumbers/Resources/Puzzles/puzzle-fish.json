@@ -1,0 +1,25 @@
+{
+  "id": "fish",
+  "title": "Fish",
+  "category": "sea",
+  "palette": {
+    "O": "#D84315",
+    "S": "#B3E5FC",
+    "k": "#212121",
+    "o": "#FB8C00",
+    "w": "#FFFFFF",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "......OOOOO...S.",
+    "O...OOoooooOOO..",
+    "OO.OooyoooooooOO",
+    "OyOOoyyoooowkooO",
+    "OyyooyyoooowwooO",
+    "OyyooyyooooooooO",
+    "OyOOoyyooooooOO.",
+    "OO.OooyoooooOO..",
+    "O...OOoooooOO..S",
+    "......OOOOO....."
+  ]
+}

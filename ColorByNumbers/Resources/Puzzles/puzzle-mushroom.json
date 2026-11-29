@@ -1,0 +1,24 @@
+{
+  "id": "mushroom",
+  "title": "Mushroom",
+  "category": "nature",
+  "palette": {
+    "c": "#FFE0B2",
+    "k": "#212121",
+    "r": "#E53935",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "...rrrrrrrr...",
+    ".rrwwrrrrwwrr.",
+    "rrrwwrrrrwwrrr",
+    "rwrrrrrrrrrrwr",
+    "rrrrrrwwrrrrrr",
+    "rrrrrrwwrrrrrr",
+    "...cccccccc...",
+    "...ckcccckc...",
+    "...cccccccc...",
+    "...cccccccc...",
+    "....cccccc...."
+  ]
+}

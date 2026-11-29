@@ -1,0 +1,30 @@
+{
+  "id": "butterfly",
+  "title": "Butterfly",
+  "category": "animals",
+  "palette": {
+    "k": "#212121",
+    "o": "#FB8C00",
+    "s": "#4FC3F7",
+    "v": "#AB47BC",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "......k......k......",
+    ".......k....k.......",
+    ".kkkk...kkkk...kkkk.",
+    "kvvvvkk.kkkk.kkvvvvk",
+    "kvsssvvkkkkkkvvsssvk",
+    "kvsyyssvkkkkvssyysvk",
+    "kvsyyssvkkkkvssyysvk",
+    "kvvsssvvkkkkvvsssvvk",
+    ".kvvvvvkkkkkkvvvvvk.",
+    "..kkkkkkkkkkkkkkkk..",
+    "..kooookkkkkkooook..",
+    ".kooyyookkkkooyyook.",
+    ".kooyyookkkkooyyook.",
+    ".kooooookkkkooooook.",
+    "..kkoookk..kkoookk..",
+    "....kkk......kkk...."
+  ]
+}

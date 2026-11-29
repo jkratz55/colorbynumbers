@@ -1,0 +1,22 @@
+{
+  "id": "watermelon",
+  "title": "Watermelon",
+  "category": "food",
+  "palette": {
+    "G": "#1B5E20",
+    "L": "#DCEDC8",
+    "k": "#212121",
+    "r": "#E53935"
+  },
+  "rows": [
+    "GrrrrrrrrrrrrrrrrG",
+    "GLrrrkrrrrrrkrrrLG",
+    "GLrrrrrrrrrrrrrrLG",
+    ".GLrrrrkrrkrrrrLG.",
+    ".GLrkrrrrrrrrkrLG.",
+    "..GLrrrrrrrrrrLG..",
+    "...GLLrrrrrrLLG...",
+    "....GGLLLLLLGG....",
+    "......GGGGGG......"
+  ]
+}
