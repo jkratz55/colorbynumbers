@@ -117,6 +117,12 @@ final class SoundPlayer {
         play(pictureDoneSound)
     }
 
+    /// The picture was saved to Photos.
+    func playSaved() {
+        guard prepareIfNeeded() else { return }
+        play(colorDoneSound)
+    }
+
     // MARK: Engine
 
     private func prepareIfNeeded() -> Bool {

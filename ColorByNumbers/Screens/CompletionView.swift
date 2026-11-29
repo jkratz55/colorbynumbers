@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The celebration when a picture is finished: confetti, a replay of how it was
 /// colored, and what to do next.
@@ -8,9 +9,20 @@ struct CompletionView: View {
     let onStartOver: () -> Void
     let onClose: () -> Void
 
+    private enum SaveState {
+        case idle, saving, saved
+    }
+
+    @Environment(SoundPlayer.self) private var sounds
+    @Environment(\.openURL) private var openURL
+
     @State private var replayRun = 0
     @State private var isConfirmingStartOver = false
-    @State private var shareImage: Image?
+    /// The finished picture, enlarged for saving and sharing.
+    @State private var exportImage: CGImage?
+    @State private var saveState: SaveState = .idle
+    @State private var isShowingAccessHelp = false
+    @State private var isShowingSaveFailure = false
 
     var body: some View {
         ZStack {
@@ -37,36 +49,116 @@ struct CompletionView: View {
                 .ignoresSafeArea()
         }
         .task {
-            if let image = PuzzleRenderer.exportImage(for: puzzle) {
-                shareImage = Image(decorative: image, scale: 1)
-            }
+            exportImage = PuzzleRenderer.exportImage(for: puzzle)
         }
         .confirmationDialog("Color this picture again from the start?", isPresented: $isConfirmingStartOver, titleVisibility: .visible) {
             Button("Start over", role: .destructive, action: onStartOver)
             Button("Keep it", role: .cancel) {}
         }
+        .alert("Photos is turned off", isPresented: $isShowingAccessHelp) {
+            Button("Open Settings") {
+                if let settings = URL(string: UIApplication.openSettingsURLString) {
+                    openURL(settings)
+                }
+            }
+            Button("Not now", role: .cancel) {}
+        } message: {
+            Text("To save pictures, ask a grown-up to allow Photos for Color by Numbers in Settings.")
+        }
+        .alert("The picture could not be saved", isPresented: $isShowingSaveFailure) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Please try again.")
+        }
     }
+
+    // MARK: Buttons
 
     private var buttons: some View {
         GlassEffectContainer(spacing: 16) {
-            HStack(spacing: 16) {
-                PillButton(title: "Watch", symbol: "play.fill") {
-                    replayRun += 1
+            // Words when there is room; symbols alone in a narrow window.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    PillButton(title: "Watch", symbol: "play.fill", action: watch)
+                    PillButton(
+                        title: saveState == .saved ? "Saved" : "Save",
+                        symbol: saveSymbol,
+                        isProminent: saveState == .saved,
+                        tint: Theme.leaf,
+                        action: save
+                    )
+                    .allowsHitTesting(saveState == .idle)
+                    shareButton
+                    PillButton(title: "Again", symbol: "arrow.counterclockwise", action: askToStartOver)
+                    PillButton(title: "More", symbol: "square.grid.2x2.fill", isProminent: true, action: onClose)
                 }
 
-                if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(puzzle.title, image: shareImage)) {
-                        PillLabel(title: "Share", symbol: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                HStack(spacing: 12) {
+                    RoundGlassButton(symbol: "play.fill", label: "Watch", action: watch)
+                    RoundGlassButton(
+                        symbol: saveSymbol,
+                        label: saveState == .saved ? "Saved" : "Save",
+                        tint: saveState == .saved ? Theme.leaf : Theme.ink,
+                        action: save
+                    )
+                    .allowsHitTesting(saveState == .idle)
+                    shareButton
+                    RoundGlassButton(symbol: "arrow.counterclockwise", label: "Again", action: askToStartOver)
+                    RoundGlassButton(symbol: "square.grid.2x2.fill", label: "More", tint: Theme.sky, action: onClose)
                 }
+            }
+        }
+        .contentTransition(.symbolEffect(.replace))
+        .animation(.snappy, value: saveState)
+    }
 
-                PillButton(title: "Again", symbol: "arrow.counterclockwise") {
-                    isConfirmingStartOver = true
-                }
+    private var saveSymbol: String {
+        saveState == .saved ? "checkmark" : "square.and.arrow.down"
+    }
 
-                PillButton(title: "More", symbol: "square.grid.2x2.fill", isProminent: true, action: onClose)
+    /// Sharing is mostly for grown-ups, so it stays a small round button.
+    @ViewBuilder
+    private var shareButton: some View {
+        if let exportImage {
+            let image = Image(decorative: exportImage, scale: 1)
+            ShareLink(item: image, preview: SharePreview(puzzle.title, image: image)) {
+                Image(systemName: "square.and.arrow.up")
+                    .font(.system(size: 24, weight: .bold))
+                    .foregroundStyle(Theme.ink)
+                    .frame(width: 64, height: 64)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .accessibilityLabel("Share")
+        }
+    }
+
+    // MARK: Actions
+
+    private func watch() {
+        replayRun += 1
+    }
+
+    private func askToStartOver() {
+        isConfirmingStartOver = true
+    }
+
+    /// Puts the finished picture into the photo library.
+    private func save() {
+        guard saveState == .idle, let exportImage else { return }
+        saveState = .saving
+        Task {
+            do {
+                try await PhotoSaver.save(exportImage)
+                saveState = .saved
+                sounds.playSaved()
+            } catch PhotoSaver.Failure.notAllowed {
+                saveState = .idle
+                isShowingAccessHelp = true
+            } catch {
+                saveState = .idle
+                isShowingSaveFailure = true
             }
         }
     }
@@ -149,7 +241,9 @@ struct PillLabel: View {
 struct PillButton: View {
     let title: String
     let symbol: String
+    /// Prominent buttons are filled with `tint` and use white text.
     var isProminent = false
+    var tint: Color = Theme.sky
     let action: () -> Void
 
     var body: some View {
@@ -157,6 +251,6 @@ struct PillButton: View {
             PillLabel(title: title, symbol: symbol, isProminent: isProminent)
         }
         .buttonStyle(.plain)
-        .glassEffect(isProminent ? .regular.tint(Theme.sky).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffect(isProminent ? .regular.tint(tint).interactive() : .regular.interactive(), in: .capsule)
     }
 }

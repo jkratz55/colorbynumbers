@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 @testable import ColorByNumbers
 
@@ -199,6 +200,18 @@ struct PuzzleRendererTests {
         #expect(Array(pixels[0..<4]) == [shade, shade, shade, 255])
         let highlight = PuzzleRenderer.highlight
         #expect(Array(pixels[8..<12]) == [highlight.r, highlight.g, highlight.b, 255])
+    }
+
+    @Test func savedPicturesArePNGsOfTheSameSize() throws {
+        let export = try #require(PuzzleRenderer.exportImage(for: puzzle, longestSide: 300))
+
+        let data = try #require(PhotoSaver.pngData(for: export))
+
+        #expect(Array(data.prefix(4)) == [0x89, 0x50, 0x4E, 0x47], "PNG signature")
+        let source = try #require(CGImageSourceCreateWithData(data as CFData, nil))
+        let decoded = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        #expect(decoded.width == export.width)
+        #expect(decoded.height == export.height)
     }
 
     @Test func imagesAreOnePixelPerCell() throws {
