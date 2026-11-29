@@ -120,8 +120,8 @@ struct BundledPicturesTests {
     @Test func picturesAreASensibleSizeForChildren() {
         for puzzle in library.puzzles {
             #expect(puzzle.paintableCount >= 50, "\(puzzle.id) has too little to color")
-            #expect(max(puzzle.width, puzzle.height) <= 40, "\(puzzle.id) is too large")
-            #expect(puzzle.palette.count <= 16, "\(puzzle.id) has too many colors")
+            #expect(max(puzzle.width, puzzle.height) <= 64, "\(puzzle.id) is too large")
+            #expect(puzzle.palette.count <= 32, "\(puzzle.id) has too many colors")
         }
     }
 

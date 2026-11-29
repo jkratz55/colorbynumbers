@@ -4,6 +4,10 @@
 //                                           and draw them all on one contact sheet.
 //   picture-tool photo <image> <out.png>    Convert a photo at each difficulty and
 //                                           draw the results side by side.
+//   picture-tool convert <image> <out.json> <id> <title> <category> <size> <colors>
+//                                           Turn the centre square of an image into a
+//                                           bundled picture, `size` cells on each side
+//                                           in at most `colors` colors.
 //
 // Run it through Tools/picture-tool.sh, which compiles it together with the app's
 // own model and rendering code so both always agree.
@@ -172,12 +176,98 @@ func convertPhoto(path: String, output: String) {
     print("→ \(output)")
 }
 
-let arguments = CommandLine.arguments
-guard arguments.count == 4 else {
-    fail("usage: picture-tool sheet <folder> <out.png> | picture-tool photo <image> <out.png>")
+/// Writes a picture file for the app's Puzzles folder from an image. The result is
+/// the same conversion the app's own photo importer makes, at any size.
+func convertToPictureFile(
+    path: String,
+    output: String,
+    id: String,
+    title: String,
+    category: String,
+    gridSize: Int,
+    colorCount: Int
+) {
+    // One character per color, as the picture file format requires.
+    let symbols = Array("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
+    guard gridSize > 0, gridSize * gridSize <= Puzzle.maxCellCount else { fail("Size \(gridSize) is out of range") }
+    guard (2...symbols.count).contains(colorCount) else { fail("Colors must be between 2 and \(symbols.count)") }
+    guard let data = FileManager.default.contents(atPath: path) else { fail("Cannot read \(path)") }
+
+    let samples = gridSize * ImageQuantizer.supersampling
+    let result: ImageQuantizer.Result
+    do {
+        result = ImageQuantizer.quantize(
+            rgba: try ImageQuantizer.decodeCentreSquare(data, side: samples),
+            side: samples,
+            options: ImageQuantizer.Options(gridSize: gridSize, colorCount: colorCount)
+        )
+    } catch {
+        fail("Cannot convert \(path): \(error)")
+    }
+
+    let rows = (0..<result.height).map { row in
+        String(result.cells[(row * result.width)..<((row + 1) * result.width)].map { symbols[Int($0) - 1] })
+    }
+    var palette: [String: String] = [:]
+    for (index, color) in result.palette.enumerated() {
+        palette[String(symbols[index])] = color.hex
+    }
+    let file = PuzzleFile(id: id, title: title, category: category, palette: palette, rows: rows, mirror: nil)
+    let puzzle: Puzzle
+    do {
+        puzzle = try file.makePuzzle()
+    } catch {
+        fail("The converted picture is not valid: \(error)")
+    }
+
+    // Laid out like the files Tools/make-pictures.py writes, so they read alike.
+    func quoted(_ string: String) -> String {
+        let encoded = try? JSONSerialization.data(withJSONObject: string, options: .fragmentsAllowed)
+        return encoded.flatMap { String(data: $0, encoding: .utf8) } ?? "\"\""
+    }
+    var text = "{\n"
+    text += "  \"id\": \(quoted(id)),\n"
+    text += "  \"title\": \(quoted(title)),\n"
+    text += "  \"category\": \(quoted(category)),\n"
+    text += "  \"palette\": {\n"
+    text += palette.keys.sorted().map { "    \(quoted($0)): \(quoted(palette[$0]!))" }.joined(separator: ",\n")
+    text += "\n  },\n"
+    text += "  \"rows\": [\n"
+    text += rows.map { "    \(quoted($0))" }.joined(separator: ",\n")
+    text += "\n  ]\n}\n"
+
+    do {
+        try text.write(toFile: output, atomically: true, encoding: .utf8)
+    } catch {
+        fail("Cannot write \(output): \(error)")
+    }
+    let smallest = puzzle.counts.dropFirst().min() ?? 0
+    print("✓ \(puzzle.id): \(puzzle.width)×\(puzzle.height), \(puzzle.palette.count) colors, rarest color \(smallest) cells → \(output)")
 }
-switch arguments[1] {
-case "sheet": makeSheet(folder: arguments[2], output: arguments[3])
-case "photo": convertPhoto(path: arguments[2], output: arguments[3])
-default: fail("Unknown command \(arguments[1])")
+
+let usage = """
+    usage: picture-tool sheet <folder> <out.png>
+           picture-tool photo <image> <out.png>
+           picture-tool convert <image> <out.json> <id> <title> <category> <size> <colors>
+    """
+let arguments = CommandLine.arguments
+guard arguments.count >= 2 else { fail(usage) }
+switch (arguments[1], arguments.count) {
+case ("sheet", 4):
+    makeSheet(folder: arguments[2], output: arguments[3])
+case ("photo", 4):
+    convertPhoto(path: arguments[2], output: arguments[3])
+case ("convert", 9):
+    guard let gridSize = Int(arguments[7]), let colorCount = Int(arguments[8]) else { fail(usage) }
+    convertToPictureFile(
+        path: arguments[2],
+        output: arguments[3],
+        id: arguments[4],
+        title: arguments[5],
+        category: arguments[6],
+        gridSize: gridSize,
+        colorCount: colorCount
+    )
+default:
+    fail(usage)
 }

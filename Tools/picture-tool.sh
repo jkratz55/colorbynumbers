@@ -3,6 +3,7 @@
 #
 #   Tools/picture-tool.sh sheet ColorByNumbers/Resources/Puzzles sheet.png
 #   Tools/picture-tool.sh photo ~/Pictures/dog.jpg dog.png
+#   Tools/picture-tool.sh convert dog.png puzzle-dog.json dog "Dog" animals 56 20
 #
 # The tool is compiled together with the app's own model, rendering and photo
 # conversion code, so what it shows is what the app will show.

@@ -12,7 +12,7 @@ Product guardrails (decided by the owner; ask before crossing any of them):
 - iPad only, portrait and landscape, iOS 26.0 minimum. No iPhone layouts.
 - One shared gallery per iPad. No accounts or kid profiles.
 - No ads, network access, analytics, purchases or third-party dependencies.
-- All artwork and the app's look are original; nothing is copied from other coloring apps.
+- The app's look and its drawn pictures are original; nothing is copied from other coloring apps. Bundled pictures may also be converted from images that are in the public domain, never from licensed ones (Creative Commons included); every source is recorded in `Tools/picture-sources.md`.
 - Designed for small children: big touch targets, no fail states, nothing that requires reading.
 
 ## Commands
@@ -54,6 +54,7 @@ xcrun simctl launch booted com.github.jkratz55.ColorByNumbers -debugBoard 60   #
 python3 Tools/make-pictures.py                                         # regenerate every bundled puzzle-*.json
 Tools/picture-tool.sh sheet ColorByNumbers/Resources/Puzzles out.png   # validate all pictures + contact sheet
 Tools/picture-tool.sh photo ~/Pictures/dog.jpg out.png                 # photo conversion at each difficulty
+Tools/picture-tool.sh convert in.png puzzle-x.json x "Title" animals 56 20   # image → bundled picture (56 cells a side, ≤ 20 colors)
 swift Tools/make-icon.swift ColorByNumbers/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 
@@ -77,13 +78,13 @@ The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so every type i
 
 Puzzles come from three places, kept apart by id prefix:
 
-- `builtin.<id>`: bundled `puzzle-*.json`, decoded and validated by `PuzzleFile`, collected by `PuzzleLibrary`. Colors are numbered in order of first appearance in the rows.
+- `builtin.<id>`: bundled `puzzle-*.json`, decoded and validated by `PuzzleFile`, collected by `PuzzleLibrary`. Colors are numbered in order of first appearance in the rows. Most are drawn by `Tools/make-pictures.py`; the large ones (48–64 cells a side, up to 28 colors) were converted from public-domain photos and paintings.
 - `custom.<uuid>`: `CustomPuzzle` SwiftData rows made by the photo importer. Only the finished grid is stored, never the photo.
 - `debug.board.<n>`: generated in DEBUG builds only.
 
-The bundled JSON files are **generated** by `Tools/make-pictures.py`, which overwrites them on every run, so edit the drawing in the script rather than the JSON. (A hand-written `puzzle-*.json` with an id the script does not produce is left alone.) A picture's `category` must be one of `PuzzleLibrary.categories`; `BundledPicturesTests` enforces that, plus child-friendly bounds (at least 50 cells to paint, longest side ≤ 40, ≤ 16 colors) and that every shelf offers a medium and a hard picture.
+The bundled JSON files are **generated** by `Tools/make-pictures.py`, which overwrites them on every run, so edit the drawing in the script rather than the JSON. (A `puzzle-*.json` with an id the script does not produce is left alone. That is how the converted pictures listed in `Tools/picture-sources.md` live: each of those files is the only copy of its picture, made once with `picture-tool.sh convert` and never regenerated.) A picture's `category` must be one of `PuzzleLibrary.categories`; `BundledPicturesTests` enforces that, plus child-friendly bounds (at least 50 cells to paint, longest side ≤ 64, ≤ 32 colors) and that every shelf offers a medium and a hard picture.
 
-Never change the drawing of a picture that has already shipped: saved progress is a list of cell indices for that puzzle id, so `git status` after regenerating should show only new `puzzle-*.json` files.
+Never change the drawing of a picture that has already shipped: saved progress is a list of cell indices for that puzzle id, so `git status` after regenerating should show only new `puzzle-*.json` files. For the same reason, do not re-convert a shipped picture after changing `ImageQuantizer`.
 
 ### Progress and persistence
 
