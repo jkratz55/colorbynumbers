@@ -108,6 +108,15 @@ struct BundledPicturesTests {
         }
     }
 
+    /// Older children need something that lasts longer than the small pictures.
+    @Test func everyShelfHasBiggerPictures() {
+        for category in PuzzleLibrary.categories {
+            let difficulties = Set(library.puzzles(in: category).map(\.difficulty))
+            #expect(difficulties.contains(.medium), "\(category.title) has no medium picture")
+            #expect(difficulties.contains(.hard), "\(category.title) has no hard picture")
+        }
+    }
+
     @Test func picturesAreASensibleSizeForChildren() {
         for puzzle in library.puzzles {
             #expect(puzzle.paintableCount >= 50, "\(puzzle.id) has too little to color")

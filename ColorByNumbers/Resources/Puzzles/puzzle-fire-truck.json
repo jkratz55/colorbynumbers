@@ -1,0 +1,35 @@
+{
+  "id": "fire-truck",
+  "title": "Fire Truck",
+  "category": "vehicles",
+  "palette": {
+    "R": "#B71C1C",
+    "S": "#B3E5FC",
+    "X": "#CFD8DC",
+    "b": "#1E88E5",
+    "d": "#546E7A",
+    "k": "#212121",
+    "r": "#E53935",
+    "x": "#90A4AE",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "............................",
+    ".xxxxxxxxxxxxxxxxx....bb....",
+    "..x..x..x..x..x..x....bb....",
+    ".xxxxxxxxxxxxxxxxx.Rrrrrrrr.",
+    "...dd.........dd...RrSSSSSr.",
+    "rrrrrrrrrrrrrrrrrrrRrSSSSSr.",
+    "rrXXXXXrrXXXXXryyyrRrSSSSSr.",
+    "rrXXXXdrrXXXXdrydyrRrSSSSSr.",
+    "rrrrrrrrrrrrrrryyyrRrrrrrrr.",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyyy.",
+    "rrrrrrrrrrrrrrrrrrrRrrrrrry.",
+    "rrrrkkkkrrrrrrrrrrrRkkkkrrrx",
+    "RRRkkxxkkRRRRRRRRRRkkxxkkRRx",
+    "...kkxxkk..........kkxxkk...",
+    "...kkxxkk..........kkxxkk...",
+    "....kkkk............kkkk....",
+    "............................"
+  ]
+}

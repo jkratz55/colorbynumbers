@@ -1,0 +1,39 @@
+{
+  "id": "burger",
+  "title": "Burger",
+  "category": "food",
+  "palette": {
+    "H": "#4E342E",
+    "a": "#FFB74D",
+    "c": "#FFE0B2",
+    "g": "#43A047",
+    "h": "#8D6E63",
+    "l": "#9CCC65",
+    "o": "#FB8C00",
+    "r": "#E53935",
+    "y": "#FDD835"
+  },
+  "rows": [
+    "..........aaaaaa..........",
+    ".......aaaaaaaaaaaa.......",
+    ".....aaaaaaaccaaaaaaa.....",
+    "...aaaacaaaaaaaaaacaaaa...",
+    "..aaaaaaaaaaaaaaaaaaaaaa..",
+    ".aaacaaaaacaaaacaaaaacaaa.",
+    ".aaaaaacaaaaaaaaaacaaaaaa.",
+    ".aaaaaaaaaacaacaaaaaaaaaa.",
+    "oooooooooooooooooooooooooo",
+    "llllllllllllllllllllllllll",
+    "lllggllggllggggllggllgglll",
+    ".llrrllrrllrrrrllrrllrrll.",
+    ".rrrrrrrrrrrrrrrrrrrrrrrr.",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyyyyyy",
+    ".HyyHHhHHyyHHHHyyHHhHHyyH.",
+    "HHyhHHHHHHHHhhHHHHHHHHhyHH",
+    ".HHHHHHHHhHHHHHHhHHHHHHHH.",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaa",
+    ".aaaaaaaaaaaaaaaaaaaaaaaa.",
+    "..oooooooooooooooooooooo.."
+  ]
+}

@@ -81,7 +81,9 @@ Puzzles come from three places, kept apart by id prefix:
 - `custom.<uuid>`: `CustomPuzzle` SwiftData rows made by the photo importer. Only the finished grid is stored, never the photo.
 - `debug.board.<n>`: generated in DEBUG builds only.
 
-The bundled JSON files are **generated** by `Tools/make-pictures.py`, which overwrites them on every run, so edit the drawing in the script rather than the JSON. (A hand-written `puzzle-*.json` with an id the script does not produce is left alone.) A picture's `category` must be one of `PuzzleLibrary.categories`; `BundledPicturesTests` enforces that, plus child-friendly bounds (at least 50 cells to paint, longest side ≤ 40, ≤ 16 colors).
+The bundled JSON files are **generated** by `Tools/make-pictures.py`, which overwrites them on every run, so edit the drawing in the script rather than the JSON. (A hand-written `puzzle-*.json` with an id the script does not produce is left alone.) A picture's `category` must be one of `PuzzleLibrary.categories`; `BundledPicturesTests` enforces that, plus child-friendly bounds (at least 50 cells to paint, longest side ≤ 40, ≤ 16 colors) and that every shelf offers a medium and a hard picture.
+
+Never change the drawing of a picture that has already shipped: saved progress is a list of cell indices for that puzzle id, so `git status` after regenerating should show only new `puzzle-*.json` files.
 
 ### Progress and persistence
 

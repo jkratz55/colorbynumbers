@@ -1,0 +1,43 @@
+{
+  "id": "lion",
+  "title": "Lion",
+  "category": "animals",
+  "palette": {
+    "H": "#4E342E",
+    "O": "#D84315",
+    "a": "#FFB74D",
+    "c": "#FFE0B2",
+    "k": "#212121",
+    "o": "#FB8C00",
+    "p": "#F06292",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "..........o....o..........",
+    ".........ooo..ooo.........",
+    "...aaaa..oooooooo..aaaa...",
+    "..aappaoooOOOOOOoooappaa..",
+    "..aappaoOOOOOOOOOOoappaa..",
+    "..aappaOOOOOOOOOOOOappaa..",
+    "..oaaaOOOOOOOOOOOOOOaaao..",
+    "..oooOOOOaaaOOaaaOOOOooo..",
+    "..ooOOOaaaaaaaaaaaaOOOoo..",
+    "...oOOOaaaaaaaaaaaaOOOo...",
+    "...oOOaaaaaaaaaaaaaaOOo...",
+    ".ooOOOaawkaaaaaakwaaOOOoo.",
+    "oooOOaaakkaaaaaakkaaaOOooo",
+    ".ooOOaaakkaaaaaakkaaaOOoo.",
+    "...oOaaaaaaaaaaaaaaaaOo...",
+    "...oOOaaaacHHHHcaaaaOOo...",
+    "..ooOOaaacccHHcccaaaOOoo..",
+    "..oooOOoccHcHHcHccoOOooo..",
+    "..ooooOacccHccHcccaOoooo..",
+    ".....oOOaoccccccoaOOo.....",
+    ".....oooOOccccccOOooo.....",
+    ".....oooooOOccOOooooo.....",
+    ".....o...oooooooo...o.....",
+    ".........ooo..ooo.........",
+    "..........o....o..........",
+    ".........................."
+  ]
+}
