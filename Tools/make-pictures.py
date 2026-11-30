@@ -363,6 +363,49 @@ def dinosaur_land():
     canvas.stamp(sprite(["H...H", ".HHH.", "..H.."]), 16, 8)
     return canvas.rows()
 
+def rainbow_butterfly():
+    """A big butterfly with banded wings over a row of flowers. Drawn as a half and mirrored."""
+    canvas = Canvas(24, 44, "S")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 1, 1)
+
+    # Meadow and flowers.
+    canvas.wavy_band(40, "l", swing=0.6, waves=1.0, shift=0.25)
+    for column, top, key in [(2, 36, "r"), (8, 37, "y"), (14, 36, "p"), (20, 37, "o")]:
+        canvas.rect(column + 1, top + 2, 1, 44 - top, "g")
+        canvas.rect(column, top, 3, 2, key)
+        canvas.put(column + 1, top - 1, key)
+    canvas.dots([(5, 42), (11, 43), (17, 42), (23, 43), (0, 43)], "g", over="l")
+
+    # Upper wing: bands that shrink toward the body.
+    for cx, cy, rx, ry, key in [(13, 13.5, 10.6, 10.2, "n"), (14, 14, 9.1, 8.7, "b"), (15.6, 14.6, 7.0, 6.6, "s"),
+                                (17.4, 15.2, 4.9, 4.5, "y"), (19.4, 15.8, 2.8, 2.5, "o")]:
+        canvas.ellipse(cx, cy, rx, ry, key)
+    # Lower wing.
+    for cx, cy, rx, ry, key in [(15.2, 28.6, 8.2, 8.6, "n"), (16, 28.2, 6.9, 7.2, "v"), (17.3, 27.6, 5.2, 5.4, "p"),
+                                (18.9, 27, 3.3, 3.4, "P")]:
+        canvas.ellipse(cx, cy, rx, ry, key)
+    canvas.rect(19, 26, 2, 2, "r")
+
+    # White spots along the dark edge of each wing.
+    for step in range(8):
+        angle = math.radians(105 + step * 21)
+        canvas.put(math.floor(13 + 9.9 * math.cos(angle)), math.floor(13.5 + 9.5 * math.sin(angle)), "w", over="n")
+    for step in range(6):
+        angle = math.radians(20 + step * 28)
+        canvas.put(math.floor(15.2 + 7.6 * math.cos(angle)), math.floor(28.6 + 8.0 * math.sin(angle)), "w", over="n")
+
+    # Body, head and one antenna; mirroring makes the other.
+    canvas.rect(23, 10, 1, 27, "H")
+    canvas.rect(23, 13, 1, 2, "h")
+    canvas.rect(23, 18, 1, 2, "h")
+    canvas.rect(23, 23, 1, 2, "h")
+    canvas.rect(23, 28, 1, 2, "h")
+    canvas.circle(24, 8.5, 2.1, "H")
+    canvas.line(22, 6, 19, 2, "H")
+    canvas.rect(18, 1, 2, 1, "H")
+    return canvas.rows(mirror=True)
+
+
 # --- Under the sea -----------------------------------------------------------
 
 FISH = sprite([
@@ -566,6 +609,63 @@ def coral_reef():
     canvas.stamp(PINK_FISH, 23, 21)
     canvas.stamp(SMALL_FISH, 1, 17)
     return canvas.rows()
+
+TREASURE_CHEST = sprite([
+    "..yyyy..",
+    ".HHHHHH.",
+    "HhhhhhhH",
+    "HhhyyhhH",
+    "HhhhhhhH",
+    "HHHHHHHH",
+])
+
+
+def submarine():
+    """A yellow submarine exploring the sea bed."""
+    canvas = Canvas(48, 40, "s")
+    canvas.wavy_band(8, "b", swing=1.2, waves=2.0)
+    canvas.wavy_band(25, "B", swing=1.5, waves=1.5, shift=0.3)
+    canvas.wavy_band(35, "c", swing=0.8, waves=1.2, shift=0.6)
+    canvas.dots([(3, 38), (9, 37), (16, 39), (23, 38), (30, 39), (36, 37), (42, 38), (46, 36), (12, 36)], "a", over="c")
+
+    seaweed(canvas, 10, 24, 36, "g")
+    seaweed(canvas, 12, 28, 36, "l")
+    seaweed(canvas, 33, 26, 37, "g")
+    seaweed(canvas, 45, 22, 36, "l")
+    canvas.stamp(PINK_CORAL, 0, 26)
+    canvas.stamp(RED_CORAL, 37, 28)
+    canvas.stamp(TREASURE_CHEST, 21, 32)
+    canvas.stamp(STARFISH, 15, 35)
+    canvas.stamp(STRIPED_FISH, 36, 3)
+    canvas.stamp(PINK_FISH, 1, 3)
+    canvas.stamp(SMALL_FISH, 38, 21)
+
+    # Tail fins and propeller.
+    canvas.polygon([(11, 19), (5, 13), (5, 25)], "o")
+    canvas.rect(3, 15, 2, 9, "d")
+    canvas.rect(2, 18, 1, 3, "x")
+    # Hull, tower and periscope.
+    canvas.rect(24, 3, 1, 7, "d")
+    canvas.rect(24, 3, 3, 1, "d")
+    canvas.put(27, 3, "Y")
+    canvas.ellipse(23, 10.5, 4.6, 2.6, "y")
+    canvas.rect(19, 10, 8, 5, "y")
+    canvas.rect(21, 11, 4, 2, "S")
+    canvas.ellipse(23, 19, 14.5, 6.6, "y")
+    canvas.fill(lambda x, y: y > 22, "o", over="y")
+    canvas.rect(8, 22, 30, 1, "O", over="o")
+    for cx in (14, 22, 30):  # portholes
+        canvas.circle(cx, 18, 2.6, "d")
+        canvas.circle(cx, 18, 1.6, "S")
+        canvas.put(cx - 1, 17, "w")
+    canvas.circle(35.5, 19, 1.3, "Y")  # headlamp
+
+    # Bubbles.
+    for cx, cy, radius in [(2.5, 11.5, 1.6), (6, 8, 1.1), (1.5, 6.5, 1.1), (31, 6, 1.1), (33.5, 3.5, 1.6)]:
+        canvas.circle(cx, cy, radius, "S")
+        canvas.put(math.floor(cx - 0.5), math.floor(cy - 0.5), "w")
+    return canvas.rows()
+
 
 # --- Space -------------------------------------------------------------------
 
@@ -891,6 +991,102 @@ def birthday_cake():
     return canvas.rows()
 
 
+HEART_CANDY = sprite([
+    ".rr..rr.",
+    "rPrrrrrr",
+    "rrrrrrrr",
+    ".rrrrrr.",
+    "..rrrr..",
+    "...rr...",
+])
+
+
+def donuts():
+    """Four frosted donuts with sprinkles on a checked tablecloth."""
+    size = 48
+    canvas = Canvas(size, size)
+
+    def cloth(column, row):
+        return "S" if (column // 4 + row // 4) % 2 == 0 else "w"
+
+    for row in range(size):
+        for column in range(size):
+            canvas.put(column, row, cloth(column, row))
+
+    def donut(cx, cy, icing, shine, sprinkles, turn):
+        canvas.circle(cx, cy, 10.4, "O")
+        canvas.circle(cx, cy, 9.5, "a")
+
+        def iced(x, y):  # the icing has a wavy edge
+            angle = math.atan2(y - cy, x - cx)
+            return math.hypot(x - cx, y - cy) <= 7.7 + 0.9 * math.sin(6 * angle + turn)
+
+        canvas.fill(iced, icing)
+        canvas.fill(lambda x, y: 5.6 <= math.hypot(x - cx, y - cy) <= 6.6
+                    and -2.7 <= math.atan2(y - cy, x - cx) <= -1.8, shine, over=icing)
+        for index in range(18):
+            angle = turn + index * 2.4  # the golden angle spreads the sprinkles out
+            reach = 4.5 + (index * 7 % 5) * 0.55
+            canvas.put(math.floor(cx + reach * math.cos(angle)), math.floor(cy + reach * math.sin(angle)),
+                       sprinkles[index % len(sprinkles)], over=icing)
+        canvas.circle(cx, cy, 3.6, "O")
+        for row in range(size):  # the tablecloth shows through the hole
+            for column in range(size):
+                if math.hypot(column + 0.5 - cx, row + 0.5 - cy) <= 2.7:
+                    canvas.put(column, row, cloth(column, row))
+
+    donut(12, 12, "p", "P", "wyb", 0.0)
+    donut(36, 12, "H", "h", "pys", 1.0)
+    donut(12, 36, "Y", "w", "rgb", 2.0)
+    donut(36, 36, "v", "u", "ywp", 3.0)
+    canvas.stamp(HEART_CANDY, 20, 21)
+    return canvas.rows()
+
+
+def lollipops():
+    """Three swirly lollipops and a few wrapped sweets."""
+    width, height = 44, 52
+    canvas = Canvas(width, height, "L")
+    canvas.dots([(22, 3), (3, 24), (40, 27), (5, 36), (38, 37), (27, 14), (15, 44), (30, 43), (2, 2), (42, 2),
+                 (20, 12), (1, 50), (42, 51)], "w")
+    canvas.dots([(24, 8), (4, 30), (41, 32), (14, 38), (29, 49), (37, 24), (1, 22)], "y")
+
+    def lollipop(cx, cy, radius, keys, rim, arms, twist):
+        canvas.rect(cx - 1, cy, 2, height - cy, "w")  # the stick
+        canvas.rect(cx, cy, 1, height - cy, "X")
+        canvas.circle(cx, cy, radius, rim)
+        for row in range(height):
+            for column in range(width):
+                x, y = column + 0.5 - cx, row + 0.5 - cy
+                reach = math.hypot(x, y)
+                if reach <= radius - 1:
+                    band = math.floor(arms * math.atan2(y, x) / (2 * math.pi) + reach * twist)
+                    canvas.put(column, row, keys[band % len(keys)])
+        canvas.circle(cx, cy, 1.5, "w")
+
+    lollipop(10, 11, 8.6, "rw", "R", 8, 0.4)
+    lollipop(33, 13, 8.6, "bsw", "B", 6, -0.35)
+    lollipop(22, 29, 10.2, "roygbv", "p", 12, 0.3)
+
+    canvas.stamp(sprite([  # a bow on the middle stick
+        "pp....pp",
+        "ppp..ppp",
+        "pppRRppp",
+        "ppp..ppp",
+        "pp....pp",
+    ]), 18, 41)
+
+    def sweet(cx, cy, key, stripe):
+        canvas.polygon([(cx - 3.5, cy), (cx - 7.6, cy - 2.6), (cx - 7.6, cy + 2.6)], stripe)
+        canvas.polygon([(cx + 3.5, cy), (cx + 7.6, cy - 2.6), (cx + 7.6, cy + 2.6)], stripe)
+        canvas.ellipse(cx, cy, 4.3, 2.7, key)
+        canvas.fill(lambda x, y: int(x - cx + 30) % 3 == 0, stripe, over=key)
+
+    sweet(8.5, 47.5, "o", "y")
+    sweet(35.5, 46.5, "v", "u")
+    return canvas.rows()
+
+
 # --- Things that go ----------------------------------------------------------
 
 CAR = sprite([
@@ -1039,6 +1235,196 @@ def pirate_ship():
     canvas.rect(0, 35, 40, 3, "B")
     for column, row in [(1, 33), (9, 32), (17, 33), (25, 32), (33, 33), (5, 36), (14, 35), (22, 36), (30, 35), (37, 36)]:
         canvas.rect(column, row, 3, 1, "S")
+    return canvas.rows()
+
+
+def digger():
+    """A yellow digger scooping earth onto a mound."""
+    canvas = Canvas(48, 40, "s")
+    canvas.circle(6.5, 6.5, 3.4, "y")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 14, 2)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 40, 7)
+    canvas.dots([(25, 3), (26, 2), (27, 3), (44, 2), (45, 1), (46, 2)], "k")  # birds
+
+    canvas.wavy_band(25, "l", swing=1.5, waves=1.2, shift=0.2)  # far hills
+    canvas.rect(0, 32, 48, 8, "h")                               # the building site
+    canvas.rect(0, 32, 48, 1, "g")
+    canvas.dots([(2, 35), (9, 37), (15, 34), (21, 38), (28, 35), (33, 37), (39, 34), (45, 36), (5, 39), (36, 39),
+                 (12, 36), (25, 37), (42, 38)], "H", over="h")
+    canvas.dots([(7, 34), (18, 36), (30, 38), (38, 36), (46, 39), (1, 38)], "x", over="h")
+    canvas.dots([(4, 36), (13, 38), (23, 35), (34, 34), (41, 37), (47, 34)], "c", over="h")  # pebbles
+
+    # The mound, lit from the left.
+    canvas.polygon([(29, 33), (37, 23), (41, 23), (48, 30), (48, 33)], "h")
+    canvas.polygon([(39, 23), (41, 23), (48, 30), (48, 33), (44, 33)], "H")
+
+    # Tracks.
+    canvas.rect(7, 28, 16, 5, "k")
+    canvas.circle(7.5, 30.5, 2.5, "k")
+    canvas.circle(22.5, 30.5, 2.5, "k")
+    canvas.rect(7, 29, 16, 3, "d")
+    for column in (6, 9, 12, 15, 18, 21):
+        canvas.rect(column, 30, 2, 1, "x")
+    canvas.rect(11, 26, 8, 2, "d")  # turntable
+
+    # Body and cab, with the driver at the window.
+    canvas.rect(5, 19, 18, 7, "y")
+    canvas.rect(5, 25, 18, 1, "o")
+    canvas.rect(3, 21, 2, 5, "o")
+    for column in (7, 9, 11):
+        canvas.rect(column, 21, 1, 3, "o")
+    canvas.rect(15, 12, 8, 8, "y")
+    canvas.rect(14, 11, 10, 1, "o")
+    canvas.rect(17, 9, 2, 2, "r")  # warning light
+    canvas.rect(16, 13, 6, 5, "S")
+    canvas.rect(18, 14, 2, 1, "r")
+    canvas.rect(18, 15, 2, 1, "c")
+    canvas.rect(18, 16, 2, 2, "b")
+
+    # Boom, arm and bucket.
+    canvas.polygon([(22, 19), (25.5, 21), (36.5, 8), (33, 6)], "y")
+    canvas.line(27, 20, 33, 12, "x")
+    canvas.polygon([(33, 6), (36, 4.5), (42.5, 13.5), (40, 15.5)], "o")
+    canvas.circle(34.6, 6.8, 1.7, "d")
+    canvas.polygon([(37.5, 15), (43.5, 13.5), (46, 18.5), (41.5, 21.5), (38, 19.5)], "d")
+    canvas.polygon([(39, 16.5), (43, 15.5), (44.5, 18.3), (41.5, 20), (39.5, 19)], "h")
+    canvas.dots([(42, 21), (44, 20), (46, 19)], "k")
+    canvas.dots([(40, 21), (41, 22), (39, 22)], "h", over="s")
+
+    cone = sprite(["..o..", "..o..", ".www.", ".ooo.", "ooooo"])
+    canvas.stamp(cone, 0, 27)
+    canvas.stamp(cone, 26, 27)
+    return canvas.rows()
+
+
+def balloon_festival():
+    """Hot air balloons in every pattern drifting over green hills."""
+    width, height = 48, 56
+    canvas = Canvas(width, height, "s")
+    canvas.circle(42.5, 5.5, 3.4, "y")
+    cloud = sprite(["..www...", ".wwwwww.", "wwwwwwww"])
+    canvas.stamp(cloud, 1, 2)
+    canvas.stamp(cloud, 27, 36)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 30, 4)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 0, 40)
+    canvas.dots([(22, 2), (23, 1), (24, 2), (44, 30), (45, 29), (46, 30)], "k")  # birds
+
+    canvas.wavy_band(45, "l", swing=1.6, waves=1.3, shift=0.1)
+    canvas.wavy_band(50, "g", swing=1.0, waves=2.0, shift=0.4)
+    for column, row in [(3, 52), (10, 54), (19, 52), (27, 54), (35, 53), (43, 52)]:  # trees
+        canvas.rect(column, row - 1, 3, 2, "G")
+        canvas.put(column + 1, row - 2, "G")
+        canvas.put(column + 1, row + 1, "H")
+
+    def balloon(cx, top, radius, paint):
+        """`paint(u, v)` picks the color at `u` across (-1...1) and `v` down (0...1) the balloon."""
+        tall = radius * 2.3
+        for row in range(math.floor(top), math.ceil(top + tall)):
+            y = row + 0.5 - top
+            if y <= radius:
+                half = math.sqrt(radius * radius - (radius - y) ** 2)
+            else:
+                half = radius * (1 - 0.72 * ((y - radius) / (tall - radius)) ** 1.4)
+            for column in range(math.floor(cx - half), math.ceil(cx + half)):
+                x = column + 0.5 - cx
+                if abs(x) <= half:
+                    canvas.put(column, row, paint(x / half, y / tall))
+        neck = math.ceil(top + tall)
+        reach = max(1, round(radius * 0.28))
+        ropes = max(1, round(radius * 0.25))
+        for row in range(neck, neck + ropes):
+            canvas.put(math.floor(cx) - reach, row, "H")
+            canvas.put(math.floor(cx) + reach - 1, row, "H")
+        canvas.rect(math.floor(cx) - reach, neck + ropes, reach * 2, max(1, round(radius * 0.3)), "h")
+
+    def gores(keys, count):
+        return lambda u, v: keys[min(count - 1, math.floor((u + 1) / 2 * count)) % len(keys)]
+
+    def bands(keys, count):
+        return lambda u, v: keys[math.floor(v * count) % len(keys)]
+
+    def zigzag(keys, count):
+        return lambda u, v: keys[math.floor(v * count + abs((u + 1) * 2 % 2 - 1)) % len(keys)]
+
+    def checks(keys, across, down):
+        return lambda u, v: keys[(math.floor((u + 1) / 2 * across) + math.floor(v * down)) % len(keys)]
+
+    balloon(41, 37.5, 2.6, bands("pw", 4))
+    balloon(26.5, 30, 3.6, zigzag("bw", 3))
+    balloon(7, 26, 4.6, checks("vu", 4, 5))
+    balloon(37, 13, 7.0, bands("yor", 7))
+    balloon(17, 5, 10.0, gores("roygbv", 12))
+    return canvas.rows()
+
+
+def steam_train():
+    """A red steam engine pulling its tender and a carriage through the hills."""
+    canvas = Canvas(56, 36, "s")
+    canvas.circle(6.5, 6.5, 3.4, "y")
+    canvas.wavy_band(20, "l", swing=1.8, waves=1.2, shift=0.1)
+    canvas.wavy_band(26, "g", swing=0.8, waves=2.0, shift=0.5)
+    pine(canvas, 4, 16, 8, "G")
+    pine(canvas, 10, 19, 6, "G")
+    pine(canvas, 52, 17, 8, "G")
+    canvas.dots([(16, 28), (21, 29), (45, 28), (53, 29), (1, 29)], "y", over="g")
+    canvas.dots([(18, 29), (48, 29), (7, 29)], "p", over="g")
+
+    # Track bed, sleepers and rail.
+    canvas.rect(0, 32, 56, 4, "e")
+    for column in range(0, 56, 3):
+        canvas.rect(column, 32, 2, 1, "H")
+    canvas.rect(0, 31, 56, 1, "x")
+    canvas.dots([(2, 34), (8, 35), (15, 34), (22, 35), (29, 34), (36, 35), (43, 34), (50, 35), (54, 34)], "x", over="e")
+
+    # Smoke drifting back from the chimney.
+    for cx, cy, radius in [(46.5, 7, 2.0), (42.5, 4.8, 2.6), (36.5, 3.6, 3.2), (29.5, 4.2, 2.6), (24, 3, 1.8)]:
+        canvas.circle(cx, cy, radius, "w")
+    canvas.dots([(42, 6), (43, 6), (36, 5), (37, 5), (38, 5), (29, 5), (30, 5)], "X", over="w")
+
+    # Carriage and tender.
+    canvas.rect(0, 14, 9, 11, "b")
+    canvas.rect(0, 13, 10, 1, "B")
+    canvas.rect(1, 16, 3, 4, "Y")
+    canvas.rect(5, 16, 3, 4, "Y")
+    canvas.rect(0, 22, 9, 1, "y")
+    canvas.rect(9, 23, 2, 1, "k")
+    canvas.rect(11, 17, 11, 8, "G")
+    canvas.rect(11, 22, 11, 1, "y")
+    canvas.rect(12, 15, 9, 2, "k")
+    canvas.dots([(13, 14), (14, 14), (17, 14), (18, 14), (19, 14)], "k")
+    canvas.rect(22, 23, 2, 1, "k")
+
+    # Engine: cab, boiler, smokebox, chimney and dome.
+    canvas.ellipse(40, 16.5, 2.2, 2.4, "y")
+    canvas.rect(24, 12, 8, 13, "r")
+    canvas.rect(23, 11, 10, 1, "k")
+    canvas.rect(26, 14, 4, 4, "S")
+    canvas.rect(32, 17, 14, 8, "r")
+    for column in (35, 43):
+        canvas.rect(column, 17, 1, 8, "y")
+    canvas.rect(46, 16, 4, 9, "k")
+    canvas.rect(46, 11, 3, 5, "k")
+    canvas.rect(45, 10, 5, 1, "R")
+    canvas.put(50, 19, "Y")  # lamp
+    canvas.put(50, 20, "Y")
+    canvas.rect(24, 25, 27, 1, "k")
+    canvas.polygon([(50, 26), (55, 31), (50, 31)], "d")
+
+    # Wheels.
+    def wheel(cx, cy, radius):
+        canvas.circle(cx, cy, radius, "k")
+        canvas.circle(cx, cy, radius - 1.1, "x")
+        canvas.circle(cx, cy, 0.8, "R")
+
+    for cx in (3.5, 7.5):
+        wheel(cx, 28.5, 2.4)
+    for cx in (13.5, 19.5):
+        wheel(cx, 28.5, 2.4)
+    for cx in (28, 36):
+        wheel(cx, 27.5, 3.5)
+    for cx in (43.5, 48.5):
+        wheel(cx, 28.5, 2.4)
+    canvas.rect(27, 27, 10, 1, "y")  # connecting rod
     return canvas.rows()
 
 
@@ -1261,6 +1647,106 @@ def snowy_night():
 
     canvas.dots([(2, 2), (7, 5), (17, 3), (22, 7), (35, 1), (4, 10), (20, 11), (34, 9), (1, 16), (15, 9), (25, 2),
                  (9, 1), (28, 13), (35, 15), (14, 15), (19, 6), (30, 20), (0, 22), (16, 24), (34, 24)], "w", over="nB")
+    return canvas.rows()
+
+
+def island_sunset():
+    """The sun going down over the sea, seen from a beach with two palm trees."""
+    size = 48
+    horizon = 30
+    canvas = Canvas(size, size, "V")
+    glow = [(4.2, "w"), (7, "Y"), (11, "y"), (16, "a"), (21.5, "o"), (27, "p"), (33, "v")]
+    for row in range(horizon):
+        for column in range(size):
+            reach = math.hypot(column + 0.5 - size / 2, (row + 0.5 - horizon) * 1.15)
+            for limit, key in glow:
+                if reach <= limit:
+                    canvas.put(column, row, key)
+                    break
+    for column, row, width, key in [(3, 8, 9, "u"), (5, 9, 5, "u"), (33, 5, 10, "u"), (35, 6, 6, "u"),
+                                    (30, 14, 8, "P"), (9, 17, 7, "P")]:  # clouds
+        canvas.rect(column, row, width, 1, key)
+    canvas.dots([(16, 5), (17, 4), (18, 5), (26, 9), (27, 8), (28, 9)], "k")  # birds
+
+    # Sea, with the sun's reflection running toward the beach.
+    canvas.rect(0, horizon, size, size - horizon, "B")
+    for row in range(horizon, 43):
+        if (row - horizon) % 2 == 0:
+            half = max(1, round(7 - (row - horizon) * 0.4))
+            canvas.rect(size // 2 - half, row, half * 2, 1, "y" if row < 35 else "o")
+    for column, row in [(2, 32), (10, 34), (4, 37), (14, 39), (33, 33), (41, 35), (36, 38), (44, 40), (17, 31), (31, 31)]:
+        canvas.rect(column, row, 3, 1, "b")
+    canvas.stamp(sprite(["..w..", "..ww.", "..www", "kkkkk"]), 33, 26)  # a boat on the horizon
+
+    canvas.wavy_band(43, "c", swing=1.0, waves=1.0, shift=0.2)
+    canvas.dots([(3, 46), (12, 45), (19, 47), (27, 46), (36, 47), (44, 45), (7, 47), (32, 45)], "a", over="c")
+    canvas.stamp(STARFISH, 20, 43)
+    canvas.circle(30.5, 44.5, 2.1, "r")
+    canvas.rect(30, 43, 1, 4, "w", over="r")
+
+    def palm(foot, top, ends):
+        canvas.line(foot[0], foot[1], top[0], top[1], "H")
+        canvas.line(foot[0] + 1, foot[1], top[0] + 1, top[1], "H")
+        for end_x, end_y in ends:
+            canvas.line(top[0], top[1], end_x, end_y, "G")
+            canvas.line(top[0] + 1, top[1], end_x, end_y + 1, "G")
+        canvas.dots([(top[0], top[1] + 1), (top[0] + 1, top[1] + 1)], "h")
+
+    palm((8, 46), (12, 23), [(3, 20), (4, 27), (8, 16), (16, 15), (21, 20), (20, 27)])
+    palm((42, 46), (40, 30), [(34, 28), (35, 34), (38, 25), (43, 25), (47, 29), (46, 35)])
+    return canvas.rows()
+
+
+def flower_garden():
+    """Five big flowers, each with its own shape of petal, and visitors buzzing between them."""
+    size = 48
+    canvas = Canvas(size, size, "S")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 18, 2)
+    canvas.wavy_band(42, "l", swing=1.0, waves=1.5, shift=0.1)
+    canvas.rect(0, 46, size, 2, "g")
+    canvas.dots([(2, 45), (7, 44), (13, 45), (19, 44), (26, 45), (31, 44), (37, 45), (43, 44), (46, 45)], "g", over="l")
+
+    flowers = [
+        # centre x, centre y, radius, petals, petal, inner petal, middle
+        (8, 12, 7.5, 8, "r", "p", "y"),
+        (38, 11, 8.0, 10, "w", "Y", "o"),
+        (23, 21, 8.5, 6, "v", "u", "y"),
+        (10, 32, 6.5, 6, "p", "P", "y"),
+        (35, 31, 6.8, 5, "o", "a", "H"),
+    ]
+    for cx, cy, radius, petals, key, inner, middle in flowers:  # stems and leaves go behind
+        canvas.rect(cx - 1, cy, 2, 44 - cy, "g")
+        lean = 1 if cx < size / 2 else -1
+        leaf = cy + radius + 4
+        if leaf < 40:
+            canvas.ellipse(cx + lean * 3, leaf, 3.2, 1.6, "G")
+    for cx, cy, radius, petals, key, inner, middle in flowers:
+        def head(x, y):
+            reach = math.hypot(x - cx, y - cy)
+            petal = abs(math.cos(petals * math.atan2(y - cy, x - cx) / 2))
+            edge = radius * (0.42 + 0.58 * petal)
+            if reach <= radius * 0.3:
+                return middle
+            if reach <= edge * 0.62:
+                return inner
+            if reach <= edge:
+                return key
+            return None
+
+        for row in range(size):
+            for column in range(size):
+                found = head(column + 0.5, row + 0.5)
+                if found:
+                    canvas.put(column, row, found)
+        canvas.put(cx - 1, cy - 1, "h")
+        canvas.put(cx, cy, "h")
+
+    butterfly = sprite(["b.b", "bkb", "b.b"])
+    canvas.stamp(butterfly, 15, 9)
+    canvas.stamp(sprite(["o.o", "oko", "o.o"]), 43, 22)
+    canvas.stamp(sprite(["w.w.", "ykyk", ".w.w"]), 28, 9)   # bees
+    canvas.stamp(sprite(["w.w.", "ykyk", ".w.w"]), 1, 22)
+    canvas.stamp(sprite([".rr.", "rkrr", "rrkr", ".rr."]), 21, 43)  # ladybird
     return canvas.rows()
 
 
@@ -1508,6 +1994,54 @@ def sunny_day():
     return canvas.rows()
 
 
+def mandala():
+    """A round pattern of petals and rings. Every color sits in its own ring."""
+    size = 56
+    centre = size / 2
+    canvas = Canvas(size, size, "n")
+
+    def paint(x, y):
+        reach = math.hypot(x - centre, y - centre)
+        angle = math.atan2(y - centre, x - centre)
+        petal = abs(math.cos(4 * angle))          # 1 along the eight spokes, 0 half way between
+        gap = abs(math.sin(4 * angle))
+        spoke = round(angle / (math.pi / 4)) % 2  # alternates from one petal to the next
+        if reach < 2.6:
+            return "r"
+        if reach < 4.2:
+            return "w"
+        if reach < 4.6 + 4.6 * gap ** 2:
+            return "o"
+        if reach < 9.6:
+            return "y"
+        if reach < 11.2:
+            return "g"
+        if reach < 11.2 + 5.5 * petal ** 3:
+            return "P" if spoke else "u"
+        if reach < 11.2 + 10.3 * petal ** 1.5:
+            return "p" if spoke else "v"
+        if reach < 21.8:
+            return "Y"
+        if reach < 23.4:
+            return "w" if abs(math.sin(8 * angle)) < 0.3 else "t"
+        if reach < 24.4 + 2.8 * abs(math.sin(8 * angle)):
+            return "b"
+        corner = math.hypot(min(x, size - x), min(y, size - y))
+        if corner < 5:
+            return "y"
+        if corner < 8:
+            return "o"
+        if corner < 10.5:
+            return "r"
+        near, far = sorted((min(int(x), size - 1 - int(x)), min(int(y), size - 1 - int(y))))
+        return "s" if (near * 7 + far * 13) % 17 == 0 else "n"
+
+    for row in range(size):
+        for column in range(size):
+            canvas.put(column, row, paint(column + 0.5, row + 0.5))
+    return canvas.rows()
+
+
 PICTURES = [
     # id, title, category, rows
     ("cat", "Cat", "animals", CAT),
@@ -1518,6 +2052,7 @@ PICTURES = [
     ("butterfly", "Butterfly", "animals", BUTTERFLY),
     ("lion", "Lion", "animals", lion()),
     ("dinosaur-land", "Dinosaur Land", "animals", dinosaur_land()),
+    ("rainbow-butterfly", "Rainbow Butterfly", "animals", rainbow_butterfly()),
     ("fish", "Fish", "sea", FISH),
     ("whale", "Whale", "sea", WHALE),
     ("crab", "Crab", "sea", CRAB),
@@ -1525,6 +2060,7 @@ PICTURES = [
     ("under-the-sea", "Under the Sea", "sea", under_the_sea()),
     ("sea-turtle", "Sea Turtle", "sea", sea_turtle()),
     ("coral-reef", "Coral Reef", "sea", coral_reef()),
+    ("submarine", "Submarine", "sea", submarine()),
     ("rocket", "Rocket", "space", ROCKET),
     ("planet", "Planet", "space", PLANET),
     ("alien", "Alien", "space", ALIEN),
@@ -1538,12 +2074,17 @@ PICTURES = [
     ("burger", "Burger", "food", burger()),
     ("pizza", "Pizza", "food", pizza()),
     ("birthday-cake", "Birthday Cake", "food", birthday_cake()),
+    ("donuts", "Donuts", "food", donuts()),
+    ("lollipops", "Lollipops", "food", lollipops()),
     ("car", "Car", "vehicles", CAR),
     ("sailboat", "Sailboat", "vehicles", SAILBOAT),
     ("train", "Train", "vehicles", TRAIN),
     ("balloon", "Hot Air Balloon", "vehicles", BALLOON),
     ("fire-truck", "Fire Truck", "vehicles", fire_truck()),
     ("pirate-ship", "Pirate Ship", "vehicles", pirate_ship()),
+    ("digger", "Digger", "vehicles", digger()),
+    ("steam-train", "Steam Train", "vehicles", steam_train()),
+    ("balloon-festival", "Balloon Festival", "vehicles", balloon_festival()),
     ("flower", "Flower", "nature", FLOWER),
     ("tree", "Apple Tree", "nature", TREE),
     ("mushroom", "Mushroom", "nature", MUSHROOM),
@@ -1553,11 +2094,14 @@ PICTURES = [
     ("sunflower", "Sunflower", "nature", sunflower()),
     ("mountain-lake", "Mountain Lake", "nature", mountain_lake()),
     ("snowy-night", "Snowy Night", "nature", snowy_night()),
+    ("island-sunset", "Island Sunset", "nature", island_sunset()),
+    ("flower-garden", "Flower Garden", "nature", flower_garden()),
     ("heart", "Heart", "fun", HEART),
     ("robot", "Robot", "fun", ROBOT),
     ("castle", "Castle", "fun", castle()),
     ("unicorn", "Unicorn", "fun", unicorn()),
     ("fireworks", "Fireworks", "fun", fireworks()),
+    ("mandala", "Mandala", "fun", mandala()),
 ]
 
 

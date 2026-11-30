@@ -78,7 +78,7 @@ The app target sets `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so every type i
 
 Puzzles come from three places, kept apart by id prefix:
 
-- `builtin.<id>`: bundled `puzzle-*.json`, decoded and validated by `PuzzleFile`, collected by `PuzzleLibrary`. Colors are numbered in order of first appearance in the rows. Most are drawn by `Tools/make-pictures.py`; the large ones (48–64 cells a side, up to 28 colors) were converted from public-domain photos and paintings.
+- `builtin.<id>`: bundled `puzzle-*.json`, decoded and validated by `PuzzleFile`, collected by `PuzzleLibrary`. Colors are numbered in order of first appearance in the rows. Most are drawn by `Tools/make-pictures.py`; the largest ones (48–64 cells a side, up to 28 colors) were converted from public-domain photos, paintings, prints and posters.
 - `custom.<uuid>`: `CustomPuzzle` SwiftData rows made by the photo importer. Only the finished grid is stored, never the photo.
 - `debug.board.<n>`: generated in DEBUG builds only.
 
