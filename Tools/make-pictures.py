@@ -406,6 +406,199 @@ def rainbow_butterfly():
     return canvas.rows(mirror=True)
 
 
+def leaf(canvas, cx, cy, length, width, angle, key, vein=None, over=None):
+    """A pointed leaf centred on (cx, cy), turned `angle` degrees from lying flat."""
+    turn = math.radians(angle)
+
+    def along(x, y):
+        return (x - cx) * math.cos(turn) + (y - cy) * math.sin(turn)
+
+    def across(x, y):
+        return (y - cy) * math.cos(turn) - (x - cx) * math.sin(turn)
+
+    def inside(x, y):
+        reach = along(x, y) / (length / 2)
+        return abs(reach) <= 1 and abs(across(x, y)) <= width / 2 * (1 - reach * reach)
+
+    canvas.fill(inside, key, over)
+    if vein:
+        canvas.fill(lambda x, y: inside(x, y) and abs(across(x, y)) < 0.5, vein, over)
+
+
+def giraffe():
+    """A giraffe reaching up to nibble the leaves of a tall acacia tree."""
+    width, height = 44, 60
+    canvas = Canvas(width, height, "s")
+    canvas.rect(0, 40, width, 12, "S")  # haze above the horizon
+    canvas.circle(7.5, 7.5, 3.6, "y")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 10, 22)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 1, 31)
+    canvas.dots([(17, 6), (18, 5), (19, 6), (3, 17), (4, 16), (5, 17)], "k")  # birds
+
+    canvas.wavy_band(48, "l", swing=1.2, waves=1.0, shift=0.3)
+    canvas.rect(0, 53, width, 7, "g")
+    for column, row in [(4, 46), (31, 47)]:  # acacias far away
+        canvas.rect(column - 2, row - 2, 5, 1, "G")
+        canvas.rect(column - 1, row - 3, 3, 1, "G")
+        canvas.rect(column, row - 1, 1, 2, "h")
+    canvas.dots([(2, 55), (7, 57), (13, 58), (20, 58), (27, 57), (32, 55), (36, 58), (43, 56), (5, 59), (30, 59)],
+                "G", over="g")
+    canvas.dots([(1, 57), (9, 55), (29, 55), (35, 56)], "r", over="g")
+    canvas.dots([(4, 58), (25, 59), (33, 58), (41, 58)], "w", over="g")
+
+    # The acacia: a leaning trunk, two boughs and a flat crown.
+    canvas.polygon([(37.5, 57), (42, 57), (41, 30), (40.5, 14), (38.5, 14), (38.5, 30)], "h")
+    canvas.rect(40, 16, 1, 40, "H", over="h")
+    canvas.line(38, 24, 33, 14, "h")
+    canvas.line(41, 22, 43, 15, "h")
+    canvas.ellipse(35.5, 9.5, 10, 4.6, "G")
+    canvas.ellipse(33.5, 8, 6.5, 2.4, "g")
+    canvas.dots([(29, 7), (33, 6), (37, 8), (31, 9), (36, 6)], "l", over="g")
+
+    # The giraffe is drawn on its own sheet so the patches only land on its coat.
+    animal = Canvas(width, height)
+    for column in (10, 19):  # the two far legs, a shade darker
+        animal.rect(column, 42, 2, 13, "a")
+    animal.line(8, 37, 6, 45, "y")  # tail
+    animal.dots([(6, 46), (6, 47), (5, 47)], "H")
+    animal.line(19, 36, 27, 18, "O")  # mane
+    animal.line(19, 35, 26, 18, "O")
+    animal.ellipse(17, 39, 8.6, 5.2, "y")
+    animal.polygon([(20, 36), (26, 41), (32, 19), (28, 17)], "y")
+    for column in (13, 22):
+        animal.rect(column, 42, 2, 13, "y")
+    for row in range(20, 50):  # two-by-two patches, laid like bricks
+        for column in range(width):
+            shifted = column + (2 if (row // 3) % 2 else 0)
+            if animal.cells[row][column] == "y" and row % 3 and shifted % 3:
+                animal.cells[row][column] = "h"
+    animal.ellipse(31.5, 17, 3.3, 2.5, "y")  # head
+    animal.ellipse(34.5, 17, 2.2, 1.7, "c")
+    animal.dots([(26, 15), (27, 15)], "y")  # ear
+    animal.dots([(29, 13), (29, 14), (31, 13), (31, 14)], "h")  # horns
+    animal.dots([(29, 12), (31, 12)], "k")
+    animal.put(31, 16, "k")
+    animal.put(35, 16, "h")
+    for column in (10, 13, 19, 22):
+        animal.rect(column, 55, 2, 1, "H")
+    canvas.ellipse(17, 56.5, 11, 1.3, "G")  # shadow
+    canvas.stamp(animal.rows(), 0, 0)
+    return canvas.rows()
+
+
+def chameleon():
+    """A rainbow chameleon on a branch, catching a fly with its tongue."""
+    width, height = 56, 44
+    canvas = Canvas(width, height, "S")
+    leaf(canvas, 6, 5, 18, 8, 25, "g", "G")
+    leaf(canvas, 20, 3, 14, 6, -10, "l", "g")
+    leaf(canvas, 49, 40, 18, 8, 20, "g", "G")
+    leaf(canvas, 36, 41, 14, 6, -15, "l", "g")
+    leaf(canvas, 4, 40, 14, 7, -35, "G", "g")
+    leaf(canvas, 51, 4, 12, 6, -30, "G", "g")
+    for cx, cy in [(30, 5), (15, 40)]:  # flowers
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            canvas.circle(cx + dx + 0.5, cy + dy + 0.5, 1.3, "p")
+        canvas.put(cx, cy, "y")
+
+    # The branch, with a twig.
+    canvas.polygon([(0, 33), (56, 29), (56, 32), (0, 36)], "h")
+    canvas.polygon([(0, 35), (56, 31), (56, 32), (0, 36)], "H")
+    canvas.line(44, 30, 50, 25, "h")
+    leaf(canvas, 52.5, 23, 6, 3, -40, "l")
+
+    # Tail: a spiral that winds inward from the body.
+    for step in range(120):
+        along = step / 119
+        angle = -0.45 - along * 1.55 * 2 * math.pi
+        reach = 6.2 * (1 - 0.82 * along)
+        canvas.circle(9 + reach * math.cos(angle), 25.5 + reach * math.sin(angle), 1.5 - 0.6 * along,
+                      "r" if along < 0.55 else "R")
+
+    # Legs, then the body in bands of color from tail to head.
+    canvas.rect(18, 27, 3, 5, "o")
+    canvas.rect(32, 27, 3, 4, "b")
+    canvas.rect(17, 32, 5, 1, "O")
+    canvas.rect(31, 31, 5, 1, "B")
+    bands = "roylgtsbv"
+    for row in range(height):
+        for column in range(width):
+            x, y = column + 0.5, row + 0.5
+            if ((x - 26) / 13.5) ** 2 + ((y - 21.5) / 8.2) ** 2 <= 1:
+                band = math.floor((x - 12.5 + 0.4 * (y - 21.5)) / 3.05)
+                canvas.put(column, row, bands[max(0, min(len(bands) - 1, band))])
+                if row % 4 == 1 and column % 4 == 2:
+                    canvas.put(column, row, "Y")
+    for column in range(15, 38, 2):  # crest along the back
+        top = next(row for row in range(height) if canvas.cells[row][column] in bands)
+        canvas.put(column, top - 1, "G")
+
+    # Head with its helmet, turret eye, and the tongue.
+    canvas.polygon([(35, 17), (40.5, 9), (46, 13.5), (50.5, 20), (49, 25.5), (39, 27.5)], "v")
+    canvas.polygon([(38.5, 12), (40.5, 9), (46, 13.5), (44, 14)], "V")
+    canvas.line(41, 24, 49, 23, "V")
+    canvas.circle(43.5, 18.5, 2.7, "y")
+    canvas.circle(43.5, 18.5, 1.6, "o")
+    canvas.put(43, 18, "k")
+    canvas.line(50, 22, 53, 14, "p")
+    canvas.rect(53, 12, 2, 2, "r")
+    canvas.rect(54, 10, 2, 2, "k")  # the fly
+    canvas.dots([(53, 9), (55, 9), (53, 10)], "Y")
+    return canvas.rows()
+
+
+def toucan():
+    """A toucan perched on a branch among big jungle leaves."""
+    width, height = 48, 52
+    canvas = Canvas(width, height, "S")
+    leaf(canvas, 5, 6, 20, 9, 30, "g", "G")
+    leaf(canvas, 15, 2, 16, 7, -5, "l", "g")
+    leaf(canvas, 42, 2, 16, 7, 12, "G", "g")
+    leaf(canvas, 3, 22, 14, 7, 75, "l", "g")
+    leaf(canvas, 44, 28, 14, 7, -70, "g", "G")
+    leaf(canvas, 6, 49, 18, 8, -20, "G", "g")
+    leaf(canvas, 28, 49, 16, 7, 10, "g", "G")
+    leaf(canvas, 43, 50, 12, 6, -25, "l", "g")
+    for cx, cy in [(33, 4), (4, 36)]:  # flowers
+        for dx, dy in [(-2, 0), (2, 0), (0, -2), (0, 2)]:
+            canvas.circle(cx + dx + 0.5, cy + dy + 0.5, 1.3, "p")
+        canvas.put(cx, cy, "y")
+
+    canvas.polygon([(8, 34), (14, 34), (19, 38), (13, 49), (8, 47)], "k")  # tail, behind the branch
+    canvas.polygon([(0, 40), (48, 36), (48, 39), (0, 43)], "h")
+    canvas.polygon([(0, 42), (48, 38), (48, 39), (0, 43)], "H")
+    canvas.dots([(34, 36), (35, 35), (36, 36), (38, 35)], "o")  # berries
+    canvas.dots([(35, 36), (37, 36)], "g")
+
+    canvas.ellipse(20.5, 28, 7.6, 10.6, "k")  # body
+    canvas.ellipse(17.5, 29, 4.4, 8, "n")     # folded wing
+    canvas.line(16, 24, 16, 34, "k")
+    canvas.line(19, 25, 19, 35, "k")
+    canvas.ellipse(16.5, 37, 3, 1.6, "r")
+    canvas.circle(23.5, 14.5, 6.3, "k")       # head
+    for row in range(14, 28):                 # bib: white, then yellow, then a red edge
+        for column in range(20, 31):
+            x, y = column + 0.5, row + 0.5
+            if ((x - 25.5) / 4.6) ** 2 + ((y - 20.5) / 6.6) ** 2 <= 1 and x > 21.5:
+                canvas.put(column, row, "w" if y < 22 else "y" if y < 25 else "r")
+    canvas.circle(25, 13, 2.4, "o")
+    canvas.circle(25, 13, 1.4, "b")
+    canvas.put(24, 12, "k")
+
+    # The beak: orange with a yellow ridge, a red blush and a black tip.
+    canvas.polygon([(29, 10), (36, 7.5), (42, 8.5), (46, 12), (46.5, 16), (44, 17), (40, 15), (29, 15)], "o")
+    canvas.polygon([(29, 10), (36, 7.5), (42, 8.5), (45, 11.5), (38, 10), (29, 11.5)], "y")
+    canvas.polygon([(29, 15), (40, 15), (43.5, 17), (36, 18.6), (29, 18)], "O")
+    canvas.rect(30, 12, 2, 6, "r", over="oO")
+    canvas.circle(45, 15, 1.9, "k", over="oy")
+    canvas.rect(29, 10, 1, 8, "k")
+
+    for column in (18, 23):  # feet
+        canvas.rect(column, 38, 3, 1, "b")
+        canvas.dots([(column, 39), (column + 2, 39)], "b")
+    return canvas.rows()
+
+
 # --- Under the sea -----------------------------------------------------------
 
 FISH = sprite([
@@ -667,6 +860,131 @@ def submarine():
     return canvas.rows()
 
 
+def jellyfish():
+    """Glowing jellyfish drifting up through deep blue water."""
+    width, height = 44, 56
+    canvas = Canvas(width, height, "n")
+    for row in range(height):  # the water grows darker with depth
+        for column in range(width):
+            edge = 2.0 * math.sin(column / 7.0)
+            if row < 12 + edge:
+                canvas.put(column, row, "b")
+            elif row < 31 - edge:
+                canvas.put(column, row, "B")
+
+    # Rocks, weed and coral on the sea floor.
+    canvas.wavy_band(52, "V", swing=1.6, waves=1.5, shift=0.1)
+    for column, top, key in [(2, 45, "t"), (5, 48, "g"), (22, 47, "t"), (25, 49, "g"), (41, 44, "t")]:
+        seaweed(canvas, column, top, 54, key)
+    for column, top, key in [(15, 47, "p"), (13, 50, "p"), (17, 49, "p"), (32, 48, "o"), (30, 50, "o"), (34, 51, "o")]:
+        canvas.rect(column, top, 1, 54 - top, key)
+    canvas.dots([(14, 52), (16, 51), (31, 52), (33, 53)], "p")
+    canvas.dots([(31, 52), (33, 53)], "o")
+    canvas.dots([(8, 54), (20, 55), (28, 54), (37, 55), (43, 54)], "d", over="V")
+
+    def jelly(cx, top, radius, bell, light, rim, strands, length):
+        tall = radius * 0.95
+        bottom = top + tall
+        last = math.floor(bottom - 0.5)  # the lowest row of the bell
+        count = max(4, round(radius * 0.8))
+        for index in range(count):  # thin trailing tentacles
+            start = cx - radius + (index + 0.5) * 2 * radius / count
+            reach = length - (index * 7) % 5 * 2
+            for step in range(reach):
+                sway = math.sin(step / 3.5 + index * 1.9) * (0.8 + step / reach)
+                canvas.put(math.floor(start + sway), last + 1 + step, strands[index % len(strands)])
+        for side in (-1, 1):  # frilly arms in the middle
+            for step in range(round(length * 0.5)):
+                x = math.floor(cx + side * radius * 0.28 + math.sin(step / 2.5 + side) * 1.3)
+                canvas.rect(x, last + 1 + step, 2 if radius > 6 else 1, 1, light)
+        skirt = 2 if radius > 6 else 1
+        for row in range(math.floor(top), last + 1):
+            for column in range(math.floor(cx - radius), math.ceil(cx + radius)):
+                x, y = column + 0.5 - cx, row + 0.5 - bottom
+                if (x / radius) ** 2 + (y / tall) ** 2 <= 1:
+                    canvas.put(column, row, rim if row > last - skirt else bell)
+        canvas.ellipse(cx - radius * 0.3, top + tall * 0.36, radius * 0.4, tall * 0.2, light, over=bell)
+        for offset in (-0.4, 0, 0.4):
+            canvas.circle(cx + offset * radius, bottom - tall * 0.42, max(0.8, radius * 0.14), rim, over=bell)
+
+    jelly(37, 3, 4, "a", "c", "O", "ao", 12)
+    jelly(20, 6, 11, "p", "P", "v", "pu", 30)
+    jelly(36.5, 26, 5.5, "t", "L", "g", "tl", 16)
+    jelly(7.5, 36, 4.5, "s", "S", "b", "sS", 12)
+
+    canvas.stamp(sprite(["..yyy...y", ".yyyyy.yy", "ynyyyyyyy", ".yyyyy.yy", "..yyy...y"]), 28, 44)
+    canvas.stamp(sprite([".oo..o", "onoooo", ".oo..o"]), 2, 22)
+    canvas.stamp(sprite([".oo..o", "onoooo", ".oo..o"]), 7, 26)
+    canvas.dots([(3, 5), (4, 2), (2, 9), (41, 19), (42, 16), (40, 22), (31, 38), (32, 35), (15, 44), (14, 41)], "S")
+    canvas.dots([(1, 15), (43, 34), (22, 2), (33, 12), (12, 30), (24, 41), (41, 40), (2, 33), (30, 21)], "Y",
+                over="bBn")
+    return canvas.rows()
+
+
+def dolphins():
+    """Two dolphins leaping out of the sea in front of the setting sun."""
+    width, height = 56, 44
+    canvas = Canvas(width, height, "y")
+    for row in range(24):  # sunset sky
+        for column in range(width):
+            level = row + 1.2 * math.sin(column / 6.0 + row / 4.0)
+            if level < 6:
+                canvas.put(column, row, "v")
+            elif level < 12:
+                canvas.put(column, row, "p")
+            elif level < 18:
+                canvas.put(column, row, "a")
+    canvas.circle(30, 24, 8.2, "Y")
+    canvas.circle(30, 24, 5.4, "w")
+    canvas.dots([(44, 5), (45, 4), (46, 5), (50, 9), (51, 8), (52, 9), (4, 8), (5, 7), (6, 8)], "k")  # gulls
+
+    # The sea, darker toward the front, with the sun glittering on it.
+    for row in range(24, height):
+        for column in range(width):
+            level = row + 1.0 * math.sin(column / 4.0 + row)
+            canvas.put(column, row, "s" if level < 28 else "b" if level < 36 else "B")
+    for row in range(25, height, 2):
+        reach = 3 + (row - 25) // 4
+        canvas.rect(30 - reach, row, reach * 2, 1, "Y" if row < 33 else "y")
+    for row, start, length in [(27, 3, 5), (29, 44, 6), (31, 12, 4), (34, 47, 5), (37, 2, 6), (39, 40, 5),
+                               (41, 14, 5), (42, 48, 4), (33, 20, 3)]:
+        canvas.rect(start, row, length, 1, "w")
+
+    def dolphin(cx, cy, reach, girth, start=197, end=338):
+        def at(angle, radius):
+            return (cx + radius * math.cos(math.radians(angle)), cy + radius * math.sin(math.radians(angle)))
+
+        span = end - start
+        tail = start + 4
+        canvas.polygon([at(tail, reach), at(start - 13, reach + girth), at(start - 9, reach - girth * 1.1)], "d")
+        fin = start + span * 0.47
+        canvas.polygon([at(fin - 9, reach + girth * 0.7), at(fin + 8, reach + girth * 0.7),
+                        at(fin - 9, reach + girth * 2.0)], "d")
+        for row in range(height):
+            for column in range(width):
+                x, y = column + 0.5 - cx, row + 0.5 - cy
+                radius, angle = math.hypot(x, y), math.degrees(math.atan2(y, x)) % 360
+                if start <= angle <= end:
+                    along = (angle - start) / span  # 0 at the tail, 1 at the nose
+                    half = girth * (0.25 + 0.75 * math.sin(math.pi * along ** 0.8))
+                    if abs(radius - reach) <= half:
+                        belly = radius < reach - half * 0.3 and along > 0.35
+                        canvas.put(column, row, "X" if belly else "d")
+        flipper = start + span * 0.72
+        canvas.polygon([at(flipper - 7, reach - girth * 0.6), at(flipper + 6, reach - girth * 0.6),
+                        at(flipper - 6, reach - girth * 1.9)], "d")
+        canvas.line(*[math.floor(value) for value in at(end, reach)],
+                    *[math.floor(value) for value in at(end + 9, reach + 0.4)], "d")
+        eye = at(end - 11, reach + girth * 0.15)
+        canvas.put(math.floor(eye[0]), math.floor(eye[1]), "k")
+
+    dolphin(42, 31, 9, 2.3)
+    dolphin(18, 32, 14, 3.4)
+    canvas.dots([(2, 28), (4, 26), (6, 29), (1, 25), (33, 27), (35, 29), (32, 30), (31, 28), (51, 28), (53, 27),
+                 (50, 30)], "w")  # splashes
+    return canvas.rows()
+
+
 # --- Space -------------------------------------------------------------------
 
 ROCKET = sprite([
@@ -813,6 +1131,123 @@ def solar_system():
     # A comet passing by, tail pointing away from the sun.
     canvas.circle(5.5, 4.5, 1.2, "w")
     canvas.dots([(6, 3), (7, 2), (8, 1), (9, 0), (7, 3), (8, 2)], "s", over="nY")
+    return canvas.rows()
+
+
+def galaxy():
+    """A spiral galaxy: a bright heart, two winding arms and a sky full of stars."""
+    size = 56
+    canvas = Canvas(size, size, "k")
+    centre = size / 2
+    shades = [(0.86, "w"), (0.70, "Y"), (0.56, "a"), (0.44, "p"), (0.34, "v"), (0.25, "b"), (0.17, "B"), (0.09, "n")]
+    for row in range(size):
+        for column in range(size):
+            x, y = column + 0.5 - centre, (row + 0.5 - centre) / 0.82  # seen a little from the side
+            radius = math.hypot(x, y)
+            winding = math.atan2(y, x) - 2.5 * math.log(max(radius, 1.0))
+            arm = (math.cos(2 * winding) + 1) / 2
+            fade = max(0.0, 1 - (radius / 29) ** 2) * min(1.0, radius / 5)
+            glow = 1.15 * math.exp(-radius / 4.3) + 0.78 * arm ** 1.4 * fade
+            for level, key in shades:
+                if glow >= level:
+                    canvas.put(column, row, key)
+                    break
+            speck = (column * 73 + row * 151 + column * row * 7) % 101
+            if arm > 0.88 and 7 < radius < 24 and speck < 9:
+                canvas.put(column, row, "P")  # clusters of new stars along the arms
+            elif arm > 0.5 and 9 < radius < 26 and speck in (40, 41, 42):
+                canvas.put(column, row, "s")
+
+    for column, row in [(3, 4), (9, 14), (2, 26), (6, 44), (12, 52), (22, 3), (33, 1), (47, 5), (53, 13), (51, 29),
+                        (54, 41), (46, 51), (36, 54), (25, 53), (1, 51), (15, 6), (42, 12), (5, 34), (50, 22)]:
+        canvas.put(column, row, "w", over="kn")
+    for column, row in [(7, 8), (48, 47), (4, 20), (52, 35), (40, 3), (17, 50)]:
+        canvas.put(column, row, "Y", over="kn")
+    for cx, cy in [(6.5, 49.5), (49.5, 8.5)]:  # two galaxies much farther away
+        canvas.ellipse(cx, cy, 2.6, 1.3, "u", over="kn")
+        canvas.put(math.floor(cx), math.floor(cy), "w")
+    return canvas.rows()
+
+
+COW = sprite([
+    "..........h.h.",
+    ".wwkkkwwwwwww.",
+    "kwwkkkwwkwwkww",
+    "kwwwkwwkkkwwpp",
+    ".wwwwwwwkwwwpp",
+    ".wwwwwwwww....",
+    ".ww.pp..ww....",
+    ".ww.....ww....",
+    ".kk.....kk....",
+])
+
+
+def flying_saucer():
+    """A flying saucer borrowing a cow from the farm one starry night."""
+    width, height = 48, 52
+    canvas = Canvas(width, height, "n")
+    for column, row in [(2, 3), (9, 9), (5, 20), (14, 3), (38, 2), (45, 7), (41, 15), (46, 24), (3, 31), (36, 22),
+                        (10, 27), (44, 31), (31, 4), (1, 13)]:
+        canvas.put(column, row, "w")
+    canvas.dots([(7, 15), (43, 20), (34, 12), (12, 34)], "Y")
+    canvas.circle(41.5, 8.5, 3.6, "Y")  # crescent moon
+    canvas.circle(43, 7.5, 3.0, "n")
+
+    canvas.wavy_band(39, "G", swing=1.6, waves=1.1, shift=0.55)
+    canvas.wavy_band(45, "g", swing=1.0, waves=1.6, shift=0.2)
+
+    # The barn and its silo.
+    canvas.rect(35, 34, 10, 9, "r")
+    canvas.polygon([(34, 34), (40, 28.5), (46, 34)], "R")
+    canvas.rect(39, 37, 3, 6, "H")
+    canvas.rect(39, 37, 3, 1, "w")
+    canvas.rect(36, 36, 2, 2, "y")
+    canvas.rect(43, 36, 1, 2, "y")
+    canvas.put(40, 31, "y")
+    canvas.rect(30, 32, 4, 11, "x")
+    canvas.circle(32, 32, 2.1, "d")
+    canvas.rect(30, 35, 4, 1, "d")
+    canvas.rect(30, 39, 4, 1, "d")
+    # A tree, a fence and hay bales.
+    canvas.rect(3, 38, 1, 5, "H")
+    canvas.circle(3.5, 35.5, 3.3, "G")
+    canvas.circle(2.5, 34.5, 1.4, "g")
+    for column in range(0, width, 4):
+        canvas.rect(column, 46, 1, 3, "h")
+    canvas.rect(0, 47, width, 1, "h")
+    for cx in (9.5, 41.5):
+        canvas.circle(cx, 50, 1.9, "y")
+        canvas.circle(cx, 50, 0.8, "a")
+
+    # The beam lights up whatever it falls on.
+    def in_beam(x, y):
+        spread = 4.5 + (y - 17) * 0.36
+        return 17 <= y <= 46 and abs(x - 22) <= spread
+
+    brighter = {"n": "Y", "w": "Y", "G": "g", "g": "l"}
+    for row in range(height):
+        for column in range(width):
+            if in_beam(column + 0.5, row + 0.5):
+                key = canvas.cells[row][column]
+                canvas.put(column, row, brighter.get(key, key))
+                if not in_beam(column - 0.5, row + 0.5) or not in_beam(column + 1.5, row + 0.5):
+                    canvas.put(column, row, "y", over="Y")
+    canvas.ellipse(22, 44.5, 9, 1.6, "L", over="l")
+    canvas.stamp(COW, 15, 27)
+
+    # The saucer: a glass dome with the pilot inside, and lights around the rim.
+    canvas.circle(22, 10.5, 6.2, "s")
+    canvas.circle(19.5, 7.5, 1.4, "S", over="s")
+    canvas.circle(22, 9.5, 2.6, "l")
+    canvas.dots([(20, 9), (23, 9)], "k")
+    canvas.dots([(20, 5), (23, 5)], "l")
+    canvas.dots([(19, 4), (24, 4)], "r")
+    canvas.ellipse(22, 14, 15.5, 3.7, "x")
+    canvas.fill(lambda x, y: ((x - 22) / 15.5) ** 2 + ((y - 14) / 3.7) ** 2 <= 1 and y < 12.5, "X")
+    canvas.fill(lambda x, y: ((x - 22) / 15.5) ** 2 + ((y - 14) / 3.7) ** 2 <= 1 and y > 16, "d")
+    for index, column in enumerate(range(9, 34, 4)):
+        canvas.rect(column, 13, 2, 2, "roygpbv"[index])
+    canvas.ellipse(22, 17.5, 5, 1.2, "y")
     return canvas.rows()
 
 
@@ -1084,6 +1519,235 @@ def lollipops():
 
     sweet(8.5, 47.5, "o", "y")
     sweet(35.5, 46.5, "v", "u")
+    return canvas.rows()
+
+
+def fruit_bowl():
+    """A china bowl piled with fruit: pineapple, bananas, apple, pear, orange and grapes."""
+    size = 48
+    canvas = Canvas(size, size, "S")
+    for row in range(3, 34, 6):  # dotted wallpaper
+        for column in range(2 + (row // 6 % 2) * 3, size, 6):
+            canvas.put(column, row, "w")
+    canvas.rect(0, 36, size, 12, "h")  # the table
+    canvas.rect(0, 36, size, 1, "H")
+    for row, start in [(39, 3), (42, 20), (45, 8), (40, 33), (46, 30), (43, 40)]:
+        canvas.rect(start, row, 7, 1, "H")
+
+    # Pineapple at the back.
+    leaf(canvas, 17, 5.5, 10, 3.2, 90, "g")
+    leaf(canvas, 13.5, 7, 9, 2.8, 58, "G")
+    leaf(canvas, 20.5, 7, 9, 2.8, 122, "G")
+    for row in range(size):
+        for column in range(size):
+            x, y = column + 0.5, row + 0.5
+            if ((x - 17) / 5.6) ** 2 + ((y - 18) / 8.2) ** 2 <= 1:
+                canvas.put(column, row, "o" if (column + row) % 4 == 0 or (column - row) % 4 == 0 else "y")
+
+    # Two bananas curving over the right side.
+    def banana(cx, cy, inner, outer, start, end):
+        for row in range(size):
+            for column in range(size):
+                x, y = column + 0.5 - cx, row + 0.5 - cy
+                radius, angle = math.hypot(x, y), math.degrees(math.atan2(y, x))
+                if inner <= radius <= outer and start <= angle <= end:
+                    tip = angle < start + 5 or angle > end - 5
+                    canvas.put(column, row, "H" if tip else "a" if radius > outer - 1 else "y")
+
+    banana(35, 6, 10.5, 14, 22, 122)
+    banana(34, 10, 11.5, 15, 28, 118)
+
+    canvas.circle(23.5, 17.5, 2.7, "l")  # pear
+    canvas.ellipse(23.5, 23.5, 4.3, 5, "l")
+    canvas.fill(lambda x, y: ((x - 23.5) / 4.3) ** 2 + ((y - 23.5) / 5) ** 2 <= 1 and x > 25.5, "g")
+    canvas.rect(23, 13, 1, 2, "H")
+    canvas.circle(12.5, 25, 5.6, "r")  # apple
+    canvas.fill(lambda x, y: math.hypot(x - 12.5, y - 25) <= 5.6 and math.hypot(x - 10.5, y - 23) > 5.6, "R")
+    canvas.dots([(9, 22), (10, 21)], "P")
+    canvas.rect(12, 18, 1, 2, "H")
+    canvas.dots([(13, 18), (14, 17), (15, 17)], "g")
+    canvas.circle(32, 25.5, 5.1, "o")  # orange
+    canvas.fill(lambda x, y: math.hypot(x - 32, y - 25.5) <= 5.1 and math.hypot(x - 30, y - 23.5) > 5.4, "O")
+    canvas.dots([(29, 22), (30, 21)], "a")
+
+    # The bowl, with a blue pattern, then grapes spilling over its rim.
+    for row in range(29, 43):
+        for column in range(size):
+            x, y = column + 0.5, row + 0.5
+            if ((x - 24) / 18) ** 2 + ((y - 29) / 13) ** 2 <= 1:
+                canvas.put(column, row, "w")
+                if row in (33, 34) and (column + row) % 4 < 2:
+                    canvas.put(column, row, "b")
+                if row == 37 and column % 2:
+                    canvas.put(column, row, "b")
+    canvas.rect(6, 29, 36, 1, "b")
+    canvas.rect(19, 42, 10, 2, "X")
+    canvas.line(38, 25, 40, 28, "H")
+    for row, cells in enumerate([(36, 39, 42, 45), (37.5, 40.5, 43.5), (39, 42), (40.5,)]):
+        for cx in cells:
+            cy = 29.5 + row * 2.7
+            canvas.circle(cx, cy, 1.7, "v")
+            canvas.put(math.floor(cx), math.floor(cy + 1), "V")
+            canvas.put(math.floor(cx - 0.6), math.floor(cy - 0.6), "u")
+
+    # A strawberry and two cherries on the table.
+    canvas.polygon([(2, 40), (9, 40), (5.5, 47)], "r")
+    canvas.rect(3, 39, 5, 1, "g")
+    canvas.put(5, 38, "g")
+    canvas.dots([(4, 41), (7, 41), (5, 43), (6, 45)], "Y")
+    canvas.line(40, 39, 38, 44, "g")
+    canvas.line(40, 39, 44, 43, "g")
+    canvas.circle(38, 45.5, 1.9, "R")
+    canvas.circle(44.5, 44.5, 1.9, "R")
+    canvas.dots([(37, 44), (44, 43)], "P")
+    return canvas.rows()
+
+
+GINGERBREAD_MAN = sprite([
+    "..hhh..",
+    ".hHhHh.",
+    ".hhhhh.",
+    "..hrh..",
+    "hhhhhhh",
+    "whhrhhw",
+    "..hhh..",
+    ".hh.hh.",
+    ".ww.ww.",
+])
+
+
+def gingerbread_house():
+    """A gingerbread house iced with snow and covered in sweets."""
+    width, height = 48, 52
+    canvas = Canvas(width, height, "b")
+    for column, row in [(3, 3), (9, 8), (15, 2), (21, 5), (36, 3), (42, 9), (45, 2), (2, 14), (6, 20), (44, 17),
+                        (40, 22), (30, 4), (11, 15), (46, 26)]:
+        canvas.put(column, row, "w")
+    canvas.wavy_band(43, "w", swing=1.0, waves=1.5, shift=0.3)
+    canvas.dots([(3, 47), (10, 49), (30, 50), (41, 48), (17, 51), (36, 46)], "S", over="w")
+
+    def swirl(cx, cy, radius, first, second):
+        for row in range(height):
+            for column in range(width):
+                x, y = column + 0.5 - cx, row + 0.5 - cy
+                if math.hypot(x, y) <= radius:
+                    turn = math.atan2(y, x) + math.hypot(x, y) * 0.7
+                    canvas.put(column, row, first if math.floor(turn / (math.pi / 3)) % 2 == 0 else second)
+
+    # Lollipop trees.
+    canvas.rect(4, 30, 1, 15, "w")
+    swirl(4.5, 28.5, 4.3, "p", "w")
+    canvas.rect(43, 28, 1, 17, "w")
+    swirl(43.5, 27, 3.8, "t", "w")
+
+    # Chimney, walls and roof.
+    canvas.rect(30, 9, 4, 9, "h")
+    canvas.rect(29, 8, 6, 2, "w")
+    canvas.rect(12, 25, 24, 19, "h")
+    canvas.polygon([(7, 26), (24, 8), (41, 26)], "H")
+    for row in range(8, 26):  # icing along both edges of the roof
+        for column in range(width):
+            x, y = column + 0.5, row + 0.5
+            edge = 24 - (y - 8) * 17 / 18
+            if abs(x - edge) < 1.3 or abs(x - (48 - edge)) < 1.3:
+                canvas.put(column, row, "w")
+    for row in range(13, 25, 3):  # sweets on the roof
+        reach = round((row - 8) * 17 / 18) - 3
+        for index, column in enumerate(range(24 - reach, 24 + reach + 1, 3)):
+            canvas.put(column, row, "rygps"[(index + row) % 5], over="H")
+    canvas.rect(8, 26, 32, 1, "w")
+    for column in range(9, 40, 2):  # icicles
+        canvas.put(column, 27, "w")
+
+    # Round window, door and two lit windows.
+    canvas.circle(24, 20, 2.6, "w")
+    canvas.circle(24, 20, 1.5, "p")
+    canvas.rect(20, 33, 8, 11, "w")
+    canvas.circle(24, 33, 4, "w")
+    canvas.rect(21, 33, 6, 11, "r")
+    canvas.circle(24, 33, 3, "r")
+    canvas.put(25, 38, "y")
+    canvas.dots([(23, 34), (24, 35), (25, 34), (24, 34)], "p")
+    for left in (13, 30):
+        canvas.rect(left, 30, 5, 5, "w")
+        canvas.rect(left + 1, 31, 3, 3, "Y")
+        canvas.put(left + 2, 32, "y")
+        canvas.dots([(left, 36), (left + 2, 36), (left + 4, 36)], "r")
+        canvas.dots([(left + 1, 37), (left + 3, 37)], "g")
+    for index, column in enumerate(range(12, 36, 2)):  # gumdrops along the wall
+        if not 20 <= column <= 27:
+            canvas.put(column, 43, "rgyvo"[index % 5])
+            canvas.put(column, 42, "rgyvo"[index % 5])
+    canvas.rect(12, 40, 8, 1, "w")
+    canvas.rect(28, 40, 8, 1, "w")
+
+    cane = sprite([".wr.", "r..w", "w..r", "...w", "...r", "...w", "...r", "...w", "...r", "...w", "...r"])
+    canvas.stamp(cane, 7, 33)
+    canvas.stamp([row[::-1] for row in cane], 37, 33)
+    for cx, cy in [(24, 46), (22, 48.5), (25, 51)]:  # biscuit stepping stones
+        canvas.ellipse(cx, cy, 2.6, 1.1, "a")
+    canvas.stamp(GINGERBREAD_MAN, 31, 42)
+    canvas.rect(11, 47, 3, 2, "v")  # big gumdrops in the snow
+    canvas.put(12, 46, "v")
+    canvas.rect(15, 49, 3, 2, "g")
+    canvas.put(16, 48, "g")
+    canvas.rect(41, 49, 3, 2, "o")
+    canvas.put(42, 48, "o")
+    return canvas.rows()
+
+
+def pancakes():
+    """A stack of pancakes with butter, syrup and berries, and a glass of orange juice."""
+    size = 48
+    canvas = Canvas(size, size, "Y")
+    for column in range(3, size, 6):  # striped wallpaper
+        canvas.rect(column, 0, 1, 30, "y")
+    canvas.rect(0, 30, size, 18, "s")  # tablecloth with white spots
+    canvas.rect(0, 30, size, 1, "b")
+    for row in range(33, size, 4):
+        for column in range(1 + (row // 4 % 2) * 3, size, 6):
+            canvas.put(column, row, "w")
+
+    # Juice with a striped straw, behind the plate.
+    canvas.rect(37, 13, 8, 15, "S")
+    canvas.rect(38, 16, 6, 11, "o")
+    canvas.rect(38, 16, 6, 1, "a")
+    canvas.rect(37, 28, 8, 1, "x")
+    for step in range(11):
+        canvas.put(43 + (step + 1) // 4, 15 - step, "r" if step % 2 else "w")
+
+    canvas.ellipse(23, 39, 21, 6.2, "w")  # plate
+    canvas.fill(lambda x, y: 0.62 <= ((x - 23) / 21) ** 2 + ((y - 39) / 6.2) ** 2 <= 0.76, "X")
+
+    # Five pancakes, bottom to top.
+    for level in range(5):
+        top = 34 - level * 4
+        reach = 14 - level * 0.4
+        canvas.ellipse(23, top + 3.2, reach, 3.3, "O")
+        canvas.rect(math.ceil(23 - reach), top, math.floor(reach * 2), 3, "o")
+        canvas.ellipse(23, top + 2.2, reach, 3.3, "o")
+        canvas.ellipse(23, top, reach, 3.3, "a")
+
+    # Syrup running down, and a pat of butter.
+    canvas.ellipse(23, 17.5, 9.5, 2.3, "h")
+    for column, length in [(11, 5), (15, 10), (20, 4), (27, 13), (32, 7), (35, 3)]:
+        canvas.rect(column, 19, 2, length, "h")
+        canvas.put(column, 19 + length, "h")
+    canvas.rect(20, 15, 6, 3, "W")
+    canvas.rect(20, 17, 6, 1, "y")
+
+    # Strawberries and blueberries.
+    for cx, cy in [(5, 37), (9, 41)]:
+        canvas.polygon([(cx - 2.5, cy - 1.5), (cx + 2.5, cy - 1.5), (cx, cy + 3)], "r")
+        canvas.rect(cx - 2, cy - 2, 4, 1, "g")
+        canvas.dots([(cx - 1, cy), (cx, cy - 1)], "P")
+    for cx, cy in [(38.5, 39.5), (41.5, 37.5), (36.5, 42), (40.5, 41.5), (29.5, 15.5), (17.5, 16)]:
+        canvas.circle(cx, cy, 1.4, "B")
+        canvas.put(math.floor(cx - 0.5), math.floor(cy - 0.5), "v")
+    canvas.rect(1, 44, 1, 4, "x")  # fork
+    for column in (0, 2):
+        canvas.rect(column, 40, 1, 4, "x")
+    canvas.rect(1, 43, 1, 1, "x")
     return canvas.rows()
 
 
@@ -1428,6 +2092,186 @@ def steam_train():
     return canvas.rows()
 
 
+def race_car():
+    """A red racing car speeding past the grandstand toward the checkered flag."""
+    width, height = 60, 36
+    canvas = Canvas(width, height, "s")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 44, 1)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 24, 2)
+
+    # Grandstand full of people.
+    canvas.rect(14, 6, 46, 1, "d")
+    canvas.rect(14, 7, 46, 7, "x")
+    for row in range(7, 14):
+        for column in range(14, width):
+            pick = (column * 37 + row * 91 + column * row * 5) % 23
+            if pick < 7 and (column + row) % 2 == 0:
+                canvas.put(column, row, "rybwpog"[pick])
+    canvas.rect(0, 14, width, 2, "w")
+    for column in range(0, width, 12):
+        canvas.rect(column + 2, 14, 6, 2, "b")
+
+    # Checkered flag.
+    canvas.rect(2, 1, 1, 15, "k")
+    for row in range(2, 9):
+        for column in range(3, 13):
+            canvas.put(column, row, "k" if (column // 2 + row // 2) % 2 else "w")
+
+    # Track with striped kerbs, then grass.
+    canvas.rect(0, 16, width, 18, "d")
+    for column in range(0, width, 3):
+        canvas.rect(column, 16, 3, 1, "r" if column % 6 == 0 else "w")
+        canvas.rect(column, 33, 3, 1, "w" if column % 6 == 0 else "r")
+    canvas.rect(0, 34, width, 2, "g")
+    for column in range(2, width, 10):
+        canvas.rect(column, 31, 5, 1, "w")
+    for row, start, length in [(21, 0, 6), (24, 1, 4), (27, 0, 3)]:  # speed lines
+        canvas.rect(start, row, length, 1, "X")
+
+    # The car: rear wing, body, cockpit and nose.
+    canvas.rect(8, 16, 2, 6, "k")
+    canvas.rect(4, 13, 8, 2, "w")
+    canvas.rect(4, 12, 2, 7, "R")
+    canvas.polygon([(7, 28), (9, 21), (20, 20), (24, 17), (33, 17), (37, 21), (52, 24), (56, 26.5), (56, 28)], "r")
+    canvas.polygon([(21, 20), (23, 13), (27, 13), (27, 20)], "R")
+    canvas.rect(10, 24, 42, 1, "y", over="r")
+    canvas.circle(30, 16.5, 2.5, "b")
+    canvas.rect(30, 16, 3, 1, "k")
+    canvas.put(29, 15, "w")
+    canvas.rect(24, 22, 5, 2, "k")  # air intake
+    canvas.circle(37.5, 23.5, 2.3, "w")
+    canvas.rect(37, 22, 1, 3, "k")
+    canvas.rect(52, 27, 7, 1, "w")  # front wing
+    canvas.rect(58, 24, 1, 4, "R")
+    canvas.rect(13, 28, 30, 1, "k")
+
+    for cx in (16.5, 45.5):
+        canvas.circle(cx, 27, 4.3, "k")
+        canvas.circle(cx, 27, 2.2, "x")
+        canvas.circle(cx, 27, 0.9, "y")
+    return canvas.rows()
+
+
+def airplane():
+    """A jet airliner cruising above the clouds, past the sun and a rainbow."""
+    width, height = 56, 44
+    canvas = Canvas(width, height, "s")
+    canvas.rect(0, 26, width, 18, "S")
+    canvas.circle(47.5, 7.5, 4.6, "Y")
+    canvas.circle(47.5, 7.5, 3.3, "y")
+    canvas.dots([(30, 4), (31, 3), (32, 4), (37, 9), (38, 8), (39, 9)], "k")  # birds
+
+    # A rainbow rising out of the clouds.
+    for row in range(height):
+        for column in range(width):
+            distance = math.hypot(column + 0.5 - 45, row + 0.5 - 50)
+            band = math.floor(distance - 14)
+            if 0 <= band < 6:
+                canvas.put(column, row, "vbgyor"[band])
+
+    def cloud(cx, cy, scale, key="w"):
+        for dx, dy, radius in [(-4, 0.6, 2.4), (-1.4, -0.8, 3.2), (2.2, -0.2, 2.8), (5, 0.9, 2.0)]:
+            canvas.circle(cx + dx * scale, cy + dy * scale, radius * scale, key)
+        canvas.rect(round(cx - 5.5 * scale), round(cy + 1 * scale), round(11.5 * scale), round(2 * scale), key)
+
+    cloud(10, 38, 1.5, "X")
+    cloud(46, 41, 1.3, "X")
+    cloud(25, 41, 1.6)
+    cloud(4, 42, 1.2)
+    cloud(52, 43, 1.1)
+    cloud(19, 6, 0.9)
+
+    # The airliner: far wing, tail, fuselage, near wing and engine.
+    canvas.polygon([(27, 17), (34, 17), (28, 10), (24.5, 10)], "X")
+    canvas.polygon([(5, 18), (2.5, 7), (8, 7), (15, 17)], "r")
+    canvas.polygon([(4, 8), (8, 7), (9.5, 9.5), (4.5, 10)], "R")
+    canvas.polygon([(1, 16.5), (8, 17), (8, 19), (3, 19)], "x")
+    canvas.polygon([(13, 16.5), (4, 18.5), (4, 20.5), (13, 24)], "w")
+    canvas.rect(12, 17, 31, 7, "w")
+    canvas.ellipse(43, 20.5, 6.6, 3.5, "w")
+    canvas.fill(lambda x, y: 4 <= x <= 49.6 and 22 <= y <= 24 and ((x - 43) / 6.6) ** 2 + ((y - 20.5) / 3.5) ** 2 <= 1
+                or (12 <= x <= 43 and 22 <= y <= 24), "X")
+    canvas.rect(6, 21, 41, 1, "b", over="wX")
+    for column in range(14, 41, 2):
+        canvas.put(column, 19, "B")
+    canvas.rect(44, 18, 3, 2, "B")
+    canvas.put(47, 19, "B")
+    canvas.rect(24, 26, 8, 3, "d")
+    canvas.rect(32, 26, 1, 3, "k")
+    canvas.rect(24, 27, 8, 1, "r")
+    canvas.polygon([(24, 22), (34, 22), (23, 32), (18, 32)], "x")
+    canvas.polygon([(18, 32), (23, 32), (22, 33.5), (18, 33.5)], "r")
+    canvas.line(25, 23, 20, 31, "d")
+    return canvas.rows()
+
+
+def monster_truck():
+    """A monster truck with giant tires and flames down its side."""
+    width, height = 52, 44
+    canvas = Canvas(width, height, "s")
+    canvas.circle(45.5, 9.5, 3.4, "y")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 4, 8)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 28, 12)
+
+    # Bunting across the top.
+    flags = "rybgpo"
+    for column in range(width):
+        sag = round(2 + 2.0 * math.sin(column / width * math.pi))
+        canvas.put(column, sag, "k")
+        flag = column // 4
+        offset = column % 4
+        if offset < 3:
+            canvas.put(column, sag + 1, flags[flag % len(flags)])
+        if offset == 1:
+            canvas.put(column, sag + 2, flags[flag % len(flags)])
+
+    canvas.wavy_band(27, "l", swing=1.4, waves=1.2, shift=0.3)
+    canvas.rect(0, 36, width, 8, "h")  # the dirt arena
+    canvas.dots([(3, 39), (10, 41), (18, 38), (25, 42), (31, 39), (40, 42), (47, 38), (50, 41), (7, 43), (36, 43)],
+                "H", over="h")
+    canvas.dots([(5, 41), (14, 43), (22, 40), (29, 43), (44, 40), (48, 43)], "a", over="h")
+    for cx, cy, radius in [(2.5, 34.5, 2.2), (5.5, 32.5, 1.6), (1.5, 31, 1.2)]:  # dust kicked up behind
+        canvas.circle(cx, cy, radius, "e")
+
+    # Body, cab and windows.
+    canvas.polygon([(5, 21), (5, 13), (21, 13), (25, 6), (37, 6), (41, 13), (48, 14.5), (49, 21)], "b")
+    canvas.polygon([(26.3, 8), (30, 8), (30, 13), (23.5, 13)], "S")
+    canvas.polygon([(32, 8), (36, 8), (38.6, 13), (32, 13)], "S")
+    canvas.rect(5, 20, 44, 1, "B")
+    canvas.polygon([(47, 15.5), (38, 15.5), (33, 17), (37, 17.5), (29, 19.5), (47, 19.5)], "o")  # flames
+    canvas.polygon([(47, 16.5), (41, 16.5), (38, 18), (47, 18.5)], "y")
+    canvas.rect(48, 15, 1, 2, "Y")
+    canvas.rect(49, 19, 2, 2, "x")
+    canvas.rect(7, 15, 12, 1, "w")
+    canvas.rect(28, 4, 7, 2, "k")  # roof lights
+    canvas.dots([(29, 4), (31, 4), (33, 4)], "Y")
+    canvas.rect(20, 3, 1, 10, "x")  # exhaust stack
+    canvas.dots([(20, 1), (21, 0)], "w")
+    canvas.rect(6, 5, 1, 8, "k")  # flag
+    for row in range(5, 9):
+        for column in range(7, 13):
+            canvas.put(column, row, "r" if (column + row) % 2 else "w")
+
+    # Springs and axles, then the wheels.
+    for cx in (14, 38):
+        canvas.rect(cx - 4, 21, 1, 6, "y")
+        canvas.rect(cx + 3, 21, 1, 6, "y")
+        canvas.dots([(cx - 4, 22), (cx - 4, 24), (cx + 3, 22), (cx + 3, 24)], "o")
+    canvas.rect(14, 26, 25, 2, "d")
+    for cx in (14, 38):
+        for row in range(height):
+            for column in range(width):
+                x, y = column + 0.5 - cx, row + 0.5 - 30
+                radius = math.hypot(x, y)
+                if radius <= 8:
+                    notch = math.floor(math.degrees(math.atan2(y, x)) % 360 / 15) % 2
+                    canvas.put(column, row, "d" if radius > 6.6 and notch else "k")
+        canvas.circle(cx, 30, 3.4, "x")
+        canvas.circle(cx, 30, 1.5, "r")
+        canvas.dots([(cx - 3, 29), (cx + 2, 29), (cx - 1, 27), (cx - 1, 32)], "d")
+    return canvas.rows()
+
+
 # --- Outdoors ----------------------------------------------------------------
 
 FLOWER = sprite([
@@ -1766,6 +2610,212 @@ def rainbow():
     return canvas.rows(mirror=True)
 
 
+def lighthouse():
+    """A striped lighthouse shining out over the sea as the sun goes down."""
+    width, height = 44, 56
+    canvas = Canvas(width, height, "y")
+    for row in range(33):  # the sky, from night at the top to the glow on the horizon
+        for column in range(width):
+            level = row + 1.3 * math.sin(column / 6.0 + row / 5.0)
+            for limit, key in [(8, "n"), (15, "V"), (21, "v"), (26, "p"), (30, "o")]:
+                if level < limit:
+                    canvas.put(column, row, key)
+                    break
+    for column, row in [(3, 2), (11, 5), (19, 1), (40, 3), (6, 10), (15, 9), (42, 11), (1, 6)]:
+        canvas.put(column, row, "w")
+    canvas.circle(8.5, 33, 4.4, "Y")  # the setting sun
+
+    # The sea, with the sun's path across it and a boat far out.
+    canvas.rect(0, 33, width, 3, "b")
+    canvas.rect(0, 36, width, 20, "B")
+    for row in range(34, 56, 2):
+        reach = 2 + (row - 34) // 5
+        canvas.rect(8 - reach, row, reach * 2 + 1, 1, "y" if row < 42 else "o")
+    for row, start, length in [(38, 18, 5), (41, 2, 4), (44, 14, 6), (47, 1, 5), (50, 12, 5), (53, 3, 6),
+                               (40, 26, 3), (46, 20, 3)]:
+        canvas.rect(start, row, length, 1, "s")
+    canvas.rect(15, 34, 5, 1, "H")
+    canvas.polygon([(17, 29), (17, 34), (20.5, 34)], "w")
+
+    # Lit from the lantern, the sky brightens along the beam.
+    brighter = {"n": "V", "V": "v", "v": "u", "p": "P", "w": "w"}
+    for row in range(height):
+        for column in range(width):
+            x, y = column + 0.5, row + 0.5
+            if x < 30 and abs(y - (11 - (30 - x) * 0.12)) <= 0.8 + (30 - x) * 0.17:
+                key = canvas.cells[row][column]
+                canvas.put(column, row, brighter.get(key, key))
+
+    # The headland and its rocks.
+    canvas.polygon([(17, 56), (21, 46), (27, 41), (44, 39), (44, 56)], "d")
+    canvas.polygon([(27, 41), (44, 39), (44, 41), (26, 43)], "g")
+    canvas.polygon([(21, 46), (27, 41), (26, 43), (22, 49)], "x")
+    canvas.dots([(30, 46), (36, 44), (41, 48), (33, 51), (26, 52), (39, 54), (24, 48)], "x", over="d")
+    canvas.dots([(28, 49), (35, 47), (42, 52), (31, 54), (37, 51)], "k", over="d")
+    canvas.dots([(16, 55), (17, 53), (18, 51), (19, 49), (15, 54), (20, 47)], "w")
+    canvas.rect(10, 51, 4, 2, "d")
+    canvas.rect(9, 53, 6, 1, "w")
+
+    # The keeper's cottage, then the tower in red and white bands.
+    canvas.rect(38, 34, 6, 6, "c")
+    canvas.polygon([(37, 34), (41, 30), (45, 34)], "O")
+    canvas.put(40, 36, "y")
+    canvas.rect(42, 37, 1, 3, "H")
+    for row in range(16, 41):
+        half = 3.0 + (row - 16) * 1.6 / 24
+        for column in range(width):
+            x = column + 0.5 - 33
+            if abs(x) <= half:
+                red = ((row - 16) // 4) % 2 == 0
+                shaded = x > half * 0.35
+                canvas.put(column, row, ("R" if shaded else "r") if red else ("X" if shaded else "w"))
+    canvas.rect(32, 37, 2, 4, "H")
+    canvas.dots([(33, 22), (32, 30)], "k")
+    canvas.rect(28, 14, 10, 2, "k")
+    for column in range(28, 38, 2):
+        canvas.put(column, 13, "k")
+    canvas.rect(30, 9, 6, 5, "Y")
+    canvas.rect(32, 10, 2, 3, "y")
+    canvas.rect(30, 9, 1, 5, "k")
+    canvas.rect(35, 9, 1, 5, "k")
+    canvas.polygon([(29, 9), (33, 4.5), (37, 9)], "R")
+    canvas.put(32, 3, "k")
+    canvas.dots([(22, 20), (23, 19), (24, 20), (12, 16), (13, 15), (14, 16)], "w")  # gulls
+    return canvas.rows()
+
+
+def volcano():
+    """A volcano erupting at night, pouring rivers of lava down toward the jungle."""
+    size = 52
+    canvas = Canvas(size, size, "n")
+    for column, row in [(2, 3), (7, 12), (4, 22), (47, 4), (50, 15), (45, 24), (1, 31), (49, 33), (10, 2), (42, 1)]:
+        canvas.put(column, row, "w")
+
+    # The ash cloud, glowing underneath.
+    puffs = [(26, 6, 6.2), (17, 5.5, 4.6), (35, 5.5, 4.6), (10, 8, 3.2), (42, 8, 3.2)]
+    for cx, cy, radius in puffs:
+        canvas.circle(cx, cy, radius, "d")
+    for cx, cy, radius in puffs:
+        canvas.circle(cx - 0.8, cy - 1.2, radius - 2.0, "x")
+    canvas.dots([(20, 10), (23, 12), (29, 12), (32, 10), (26, 12), (15, 9), (37, 9)], "o", over="dx")
+
+    # The cone.
+    canvas.polygon([(1, 45), (20, 17), (32, 17), (51, 45)], "H")
+    for start, end in [((17, 24), (9, 36)), ((36, 25), (44, 38)), ((14, 32), (10, 40)), ((39, 33), (42, 41))]:
+        canvas.line(*start, *end, "h")
+    canvas.dots([(13, 30), (40, 30), (8, 40), (45, 41), (20, 26), (33, 28)], "k", over="H")
+
+    # Fire shooting up, and sparks raining down either side.
+    canvas.polygon([(22, 17), (24.5, 8), (27.5, 8), (30, 17)], "o")
+    canvas.polygon([(24.5, 17), (25.5, 10), (26.5, 10), (27.5, 17)], "y")
+    for side in (-1, 1):
+        for throw, key in [(5, "y"), (8, "o"), (11, "r"), (14, "o")]:
+            for step in range(1, 6):
+                along = step / 5
+                x = 26 + side * throw * along
+                y = 15 - 6 * math.sin(along * math.pi) * (throw / 9) + along * 6
+                if step > 1:
+                    canvas.put(math.floor(x), math.floor(y), key)
+
+    # Three rivers of lava: red at the edges, yellow in the middle.
+    def river(points, width):
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            for row in range(y0, y1):
+                centre = x0 + (x1 - x0) * (row - y0) / (y1 - y0) + 0.9 * math.sin(row / 2.2)
+                for column in range(size):
+                    offset = abs(column + 0.5 - centre)
+                    if offset <= width:
+                        canvas.put(column, row, "y" if offset < width * 0.3 else "o" if offset < width * 0.7 else "r")
+
+    canvas.rect(21, 16, 10, 2, "o")
+    canvas.rect(23, 16, 6, 1, "y")
+    river([(26, 18), (27, 32), (25, 46)], 2.6)
+    river([(22, 18), (15, 31), (9, 46)], 1.7)
+    river([(30, 18), (36, 30), (43, 46)], 1.7)
+
+    # The jungle below, a lava pool, palms and a dinosaur looking on.
+    canvas.wavy_band(45, "G", swing=1.2, waves=2.0, shift=0.1)
+    canvas.ellipse(25, 48.5, 6.5, 2.4, "o")
+    canvas.ellipse(25, 48.5, 4, 1.2, "y")
+    canvas.ellipse(25, 48.5, 6.5, 2.4, "r", over="G")
+    for foot, top in [(5, 34), (46, 36)]:
+        canvas.line(foot, 47, foot + 1, top, "h")
+        for dx, dy in [(-5, 1), (-4, -2), (0, -3), (4, -2), (5, 1)]:
+            canvas.line(foot + 1, top, foot + 1 + dx, top + dy, "g")
+        canvas.dots([(foot - 4, top + 2), (foot + 6, top + 2)], "g")
+    canvas.stamp(sprite([
+        ".........gg.",
+        ".........gkg",
+        ".........gg.",
+        "........gg..",
+        "..ggggggg...",
+        ".ggggggggg..",
+        "gg.gg..gg...",
+        "g..gg..gg...",
+    ]), 33, 43)
+    canvas.dots([(12, 49), (15, 51), (38, 50), (3, 50), (48, 49), (20, 51), (30, 51)], "g", over="G")
+    return canvas.rows()
+
+
+def tulip_fields():
+    """Stripes of tulips in every color, running away to a windmill and a farmhouse."""
+    width, height = 56, 44
+    canvas = Canvas(width, height, "s")
+    canvas.circle(49.5, 5.5, 3.4, "y")
+    canvas.stamp(sprite(["..www...", ".wwwwww.", "wwwwwwww"]), 30, 3)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 0, 15)
+    canvas.stamp(sprite([".www..", "wwwwww"]), 36, 1)
+    canvas.dots([(36, 9), (37, 8), (38, 9), (26, 12), (27, 11), (28, 12)], "k")  # birds
+
+    horizon = 20
+    canvas.wavy_band(horizon - 2, "G", swing=0.7, waves=3.0, shift=0.2)
+    lanes = "rgygpgsgogvgwg"
+    for row in range(horizon, height):
+        for column in range(width):
+            depth = row - horizon + 1.5
+            if depth < 6:
+                canvas.put(column, row, "gpyrg"[row - horizon])  # fields too far away to tell apart
+            else:
+                lane = math.floor((column + 0.5 - 31) / depth * 3.7 + 70)
+                canvas.put(column, row, lanes[lane % len(lanes)])
+
+    # The farmhouse and its trees.
+    canvas.rect(42, 14, 9, 5, "w")
+    canvas.polygon([(41, 14), (46.5, 9.5), (52, 14)], "O")
+    canvas.rect(46, 16, 2, 3, "H")
+    canvas.dots([(43, 16), (50, 16)], "b")
+    canvas.circle(38.5, 15.5, 2.6, "G")
+    canvas.rect(38, 17, 1, 2, "H")
+    canvas.circle(54, 15, 2.2, "g")
+    canvas.rect(53, 17, 1, 2, "H")
+
+    # The windmill: tower, cap, then four lattice sails.
+    for row in range(11, 23):
+        half = 2.6 + (row - 11) * 2.6 / 11
+        for column in range(width):
+            x = column + 0.5 - 16
+            if abs(x) <= half:
+                canvas.put(column, row, "e" if x > half * 0.4 else "c")
+    canvas.circle(16, 11, 3.1, "H")
+    canvas.rect(15, 19, 2, 4, "H")
+    canvas.dots([(15, 15), (16, 17)], "b")
+    for quarter in range(4):
+        turn = math.radians(38 + 90 * quarter)
+
+        def along(x, y):
+            return (x - 16) * math.cos(turn) + (y - 11) * math.sin(turn)
+
+        def across(x, y):
+            return (y - 11) * math.cos(turn) - (x - 16) * math.sin(turn)
+
+        canvas.fill(lambda x, y: 3 <= along(x, y) <= 10.5 and 0.5 < across(x, y) <= 3.2, "w")
+        canvas.fill(lambda x, y: 3 <= along(x, y) <= 10.5 and 0.5 < across(x, y) <= 3.2
+                    and math.floor(along(x, y)) % 3 == 0, "X")
+        canvas.fill(lambda x, y: 0 <= along(x, y) <= 10.5 and abs(across(x, y)) <= 0.55, "H")
+    canvas.circle(16, 11, 1.2, "r")
+    return canvas.rows()
+
+
 # --- Just for fun ------------------------------------------------------------
 
 def unicorn():
@@ -2042,6 +3092,265 @@ def mandala():
     return canvas.rows()
 
 
+def dragon():
+    """A friendly green dragon guarding a heap of treasure."""
+    width, height = 56, 48
+    canvas = Canvas(width, height, "u")
+    for row in range(height):  # evening sky
+        for column in range(width):
+            level = row + 1.2 * math.sin(column / 7.0)
+            if level < 7:
+                canvas.put(column, row, "v")
+            elif level > 24:
+                canvas.put(column, row, "P")
+    for column, row in [(3, 2), (12, 4), (30, 2), (33, 6), (52, 3), (1, 9)]:
+        canvas.put(column, row, "w")
+    canvas.circle(5.5, 5.5, 3.2, "Y")
+    canvas.polygon([(0, 36), (0, 30), (7, 21), (14, 31), (23, 18), (33, 32), (42, 22), (50, 31), (56, 25), (56, 36)],
+                   "V")
+    canvas.polygon([(5, 23.5), (7, 21), (9, 23.5)], "w")
+    canvas.polygon([(41, 23.5), (42, 22), (44, 24)], "w")
+    canvas.rect(0, 36, width, 12, "l")
+    canvas.dots([(3, 38), (24, 44), (33, 46), (47, 45), (52, 41), (20, 39), (50, 37), (34, 43)], "g", over="l")
+
+    # Wing first, so the body overlaps where it joins.
+    canvas.polygon([(34, 26), (38, 4), (44, 12), (50, 7), (51, 17), (55, 15), (49, 26), (41, 29)], "o")
+    for end in [(38, 5), (49, 8), (54, 15)]:
+        canvas.line(35, 25, *end, "O")
+    canvas.polygon([(38, 4), (44, 12), (40, 12)], "a", over="o")
+    canvas.polygon([(50, 7), (51, 17), (47, 15)], "a", over="o")
+
+    # Tail, curling up to an arrow tip.
+    points = [(45, 35), (50, 38.5), (54, 36), (53.5, 31), (50.5, 29)]
+    for (x0, y0), (x1, y1), (thick, thin) in zip(points, points[1:], [(2.4, 2.0), (2.0, 1.6), (1.6, 1.2), (1.2, 0.9)]):
+        for step in range(13):
+            along = step / 12
+            canvas.circle(x0 + (x1 - x0) * along, y0 + (y1 - y0) * along, thick + (thin - thick) * along, "g")
+    canvas.polygon([(51.5, 31), (47, 28.5), (51, 26)], "r")
+
+    # Body with a striped belly, hind leg, neck and head.
+    canvas.ellipse(36, 31, 11, 8.6, "g")
+    for row in range(height):
+        for column in range(width):
+            x, y = column + 0.5, row + 0.5
+            if ((x - 36) / 11) ** 2 + ((y - 31) / 8.6) ** 2 <= 1 and ((x - 31) / 7) ** 2 + ((y - 35) / 6) ** 2 <= 1:
+                canvas.put(column, row, "y" if row % 2 else "Y")
+    canvas.polygon([(26, 28), (33, 24), (24, 9), (16, 13)], "g")
+    for row in range(height):
+        for column in range(width):
+            x, y = column + 0.5, row + 0.5
+            if 13 < y < 30 and 0 <= x - (16 + (y - 13) * 10 / 15) < 3.2 and canvas.cells[row][column] == "g":
+                canvas.put(column, row, "y" if row % 2 else "Y")
+    canvas.ellipse(41.5, 35.5, 4.6, 5, "g")
+    canvas.fill(lambda x, y: abs(math.hypot((x - 41.5) / 4.6, (y - 35.5) / 5) - 1) < 0.14 and x < 42, "G")
+    canvas.rect(37, 40, 9, 2, "g")
+    canvas.rect(27, 36, 3, 5, "g")
+    canvas.rect(25, 40, 6, 2, "g")
+    canvas.dots([(37, 41), (39, 41), (41, 41), (25, 41), (27, 41), (29, 41)], "c")
+    canvas.polygon([(21, 9), (25, 3), (23.5, 10)], "c")  # horns
+    canvas.polygon([(17.5, 8.5), (19.5, 2.5), (20.5, 9)], "c")
+    canvas.polygon([(21, 12), (27, 9), (25, 15)], "o")  # frill
+    canvas.ellipse(17, 13, 6.4, 4.6, "g")
+    canvas.ellipse(11, 14.5, 4.6, 3.1, "g")
+    canvas.rect(15, 10, 3, 3, "w")
+    canvas.rect(15, 11, 2, 2, "k")
+    canvas.rect(14, 9, 5, 1, "G")
+    canvas.put(8, 13, "G")
+    canvas.line(8, 16, 15, 16, "G")
+    canvas.dots([(10, 17), (13, 17)], "w")
+    for column, row in [(26, 11), (28, 14), (30, 17), (32, 20), (35, 21), (39, 21), (43, 23)]:  # spines
+        canvas.dots([(column, row), (column + 1, row - 1)], "r")
+
+    # A puff of flame.
+    canvas.polygon([(7.5, 13.5), (7.5, 17), (1, 21.5), (0, 16), (2.5, 14)], "o")
+    canvas.polygon([(7, 14.5), (7, 16.5), (3, 18.5), (3, 15.5)], "y")
+    canvas.dots([(0, 22), (2, 22), (0, 14), (1, 19)], "r")
+
+    # The treasure: gold, jewels and a crown.
+    canvas.ellipse(11, 44.5, 10.5, 6, "y")
+    canvas.dots([(4, 43), (8, 41), (13, 42), (17, 44), (10, 46), (5, 46), (15, 47), (19, 46), (7, 44)], "a",
+                over="y")
+    canvas.dots([(6, 42), (11, 40), (15, 43), (12, 45), (3, 45), (18, 42)], "Y", over="y")
+    for (column, row), key in zip([(4, 40), (14, 40), (16, 45), (8, 46)], "rbtv"):
+        canvas.rect(column, row, 2, 2, key)
+    canvas.stamp(sprite(["o.o.o", "ooroo", "ooooo"]), 8, 36)
+    return canvas.rows()
+
+
+def ferris_wheel():
+    """A big wheel lit up at the fair as the evening sky turns pink."""
+    width, height = 52, 56
+    canvas = Canvas(width, height, "a")
+    for row in range(47):
+        for column in range(width):
+            level = row + 1.3 * math.sin(column / 6.5 + row / 6.0)
+            for limit, key in [(11, "n"), (21, "V"), (31, "v"), (39, "p")]:
+                if level < limit:
+                    canvas.put(column, row, key)
+                    break
+    for column, row in [(2, 2), (9, 6), (46, 3), (50, 9), (4, 13), (48, 16), (15, 1), (38, 1)]:
+        canvas.put(column, row, "w")
+    canvas.rect(0, 47, width, 9, "G")
+    canvas.rect(0, 50, width, 6, "e")
+    canvas.dots([(4, 52), (11, 54), (19, 52), (30, 54), (37, 52), (45, 54), (49, 51), (25, 51)], "x", over="e")
+
+    # Legs behind the wheel.
+    cx, cy, reach = 26, 23, 19
+    canvas.polygon([(cx - 1, cy), (cx + 1, cy), (40, 48), (37, 48)], "d")
+    canvas.polygon([(cx - 1, cy), (cx + 1, cy), (15, 48), (12, 48)], "d")
+    canvas.rect(10, 47, 32, 2, "x")
+
+    # Spokes and two rims.
+    for spoke in range(12):
+        angle = math.radians(spoke * 30)
+        canvas.line(cx, cy, math.floor(cx + reach * math.cos(angle)), math.floor(cy + reach * math.sin(angle)), "x")
+    canvas.fill(lambda x, y: 18.4 <= math.hypot(x - cx - 0.5, y - cy - 0.5) <= 19.7, "w")
+    canvas.fill(lambda x, y: 10.6 <= math.hypot(x - cx - 0.5, y - cy - 0.5) <= 11.5, "x")
+    canvas.circle(cx + 0.5, cy + 0.5, 2.7, "r")
+    canvas.circle(cx + 0.5, cy + 0.5, 1.2, "y")
+
+    # Twelve cars in six colors, each with a lit window.
+    for car in range(12):
+        angle = math.radians(car * 30 + 15)
+        column = math.floor(cx + 0.5 + reach * math.cos(angle))
+        row = math.floor(cy + 0.5 + reach * math.sin(angle))
+        key = "roygbv"[car % 6]
+        canvas.rect(column - 1, row - 1, 3, 1, "k")
+        canvas.rect(column - 1, row, 3, 3, key)
+        canvas.put(column, row + 1, "Y")
+    for light in range(24):  # bulbs around the rim
+        angle = math.radians(light * 15)
+        canvas.put(math.floor(cx + 0.5 + 19 * math.cos(angle)), math.floor(cy + 0.5 + 19 * math.sin(angle)), "y",
+                   over="w")
+
+    # A ticket booth, a sweet stall, and balloons.
+    for left, first, roof in [(1, "r", "y"), (42, "b", "p")]:
+        for column in range(left, left + 9):
+            canvas.rect(column, 41, 1, 9, first if (column - left) % 2 == 0 else "w")
+        canvas.polygon([(left - 1, 41), (left + 4.5, 36), (left + 10, 41)], roof)
+        canvas.rect(left + 2, 43, 5, 3, "k")
+        canvas.rect(left + 2, 46, 5, 1, "h")
+    canvas.dots([(4, 44), (6, 44)], "c")
+    canvas.dots([(45, 44), (47, 44)], "c")
+    for column, row, key in [(15, 39, "r"), (18, 41, "y"), (35, 40, "g"), (38, 38, "p")]:
+        canvas.circle(column + 0.5, row + 0.5, 1.6, key)
+        canvas.line(column, row + 2, column, row + 7, "k")
+    return canvas.rows()
+
+
+def christmas_tree():
+    """A Christmas tree hung with baubles and tinsel, with presents underneath."""
+    width, height = 44, 56
+    canvas = Canvas(width, height, "W")
+    for row in range(2, 46, 5):  # wallpaper
+        for column in range(1 + (row // 5 % 2) * 3, width, 6):
+            canvas.put(column, row, "c")
+    canvas.rect(0, 46, width, 10, "h")  # floorboards
+    for row in (48, 51, 54):
+        canvas.rect(0, row, width, 1, "H")
+    canvas.ellipse(23, 51, 17, 4, "r")
+    canvas.fill(lambda x, y: 0.82 <= ((x - 23) / 17) ** 2 + ((y - 51) / 4) ** 2 <= 1, "w")
+
+    # A window onto a snowy night.
+    canvas.rect(1, 8, 11, 15, "h")
+    canvas.rect(2, 9, 9, 13, "n")
+    canvas.rect(6, 9, 1, 13, "h")
+    canvas.rect(2, 15, 9, 1, "h")
+    canvas.dots([(3, 10), (9, 11), (4, 13), (8, 14), (3, 18), (9, 17), (5, 20), (8, 20)], "w")
+    canvas.rect(2, 21, 9, 1, "w")
+
+    # The tree, in four tiers.
+    centre = 24
+    canvas.rect(22, 44, 4, 6, "H")
+    for top, bottom, reach in [(30, 46, 16), (21, 37, 13), (13, 27, 10), (5, 18, 7)]:
+        for row in range(top, bottom):
+            half = (row - top + 1.5) / (bottom - top) * reach
+            for column in range(width):
+                if abs(column + 0.5 - centre) <= half:
+                    canvas.put(column, row, "G" if row == bottom - 1 else "g")
+    for start, end in [((19, 13), (30, 16)), ((31, 21), (15, 25)), ((12, 31), (36, 35)), ((38, 39), (10, 44))]:
+        canvas.line(*start, *end, "y", over="gG")  # tinsel
+    baubles = [(22, 10), (27, 14), (17, 22), (24, 19), (31, 24), (14, 32), (21, 29), (28, 31), (34, 34), (11, 42),
+               (18, 39), (25, 41), (32, 40), (37, 43)]
+    for index, (column, row) in enumerate(baubles):
+        canvas.circle(column + 0.5, row + 0.5, 1.5, "rbpovsw"[index % 7], over="gGy")
+    canvas.dots([(20, 16), (26, 22), (20, 26), (33, 28), (17, 35), (24, 34), (30, 37), (14, 38), (22, 43),
+                 (35, 39), (28, 44), (24, 8)], "Y", over="g")
+    canvas.stamp(sprite(["..y..", ".yyy.", "yyyyy", ".yyy.", ".y.y."]), 22, 0)
+
+    # Presents.
+    def present(left, top, wide, tall, paper, ribbon):
+        canvas.rect(left, top, wide, tall, paper)
+        canvas.rect(left + wide // 2, top, 1, tall, ribbon)
+        canvas.rect(left, top + tall // 2, wide, 1, ribbon)
+        canvas.dots([(left + wide // 2 - 1, top - 1), (left + wide // 2 + 1, top - 1)], ribbon)
+
+    present(2, 43, 9, 9, "b", "y")
+    present(33, 45, 9, 7, "p", "w")
+    present(12, 48, 7, 5, "v", "y")
+    present(27, 49, 5, 4, "o", "b")
+    return canvas.rows()
+
+
+def quilt():
+    """A patchwork quilt of pinwheels, stars, hearts and squares."""
+    size = 56
+    canvas = Canvas(size, size, "W")
+    canvas.rect(0, 0, size, 1, "b")
+    canvas.rect(0, size - 1, size, 1, "b")
+    canvas.rect(0, 0, 1, size, "b")
+    canvas.rect(size - 1, 0, 1, size, "b")
+
+    def turned(dx, dy, side):
+        """Folds a block's four quarters onto its top-left one, so a motif repeats turned each time."""
+        half = side // 2
+        x, y = dx % half, dy % half
+        quarter = (dx // half) + 2 * (dy // half)
+        return [(x, y), (y, half - 1 - x), (half - 1 - y, x), (half - 1 - x, half - 1 - y)][quarter]
+
+    def pinwheel(dx, dy, first, second, third):
+        x, y = turned(dx, dy, 12)
+        return first if x > y else second
+
+    def star(dx, dy, first, second, third):
+        unit_x, unit_y = dx // 4, dy // 4
+        if (unit_x, unit_y) == (1, 1):
+            return second
+        if unit_x != 1 and unit_y != 1:
+            return third
+        x, y = dx % 4, dy % 4
+        depth, offset = {(1, 0): (y, x), (1, 2): (3 - y, x), (0, 1): (x, y), (2, 1): (3 - x, y)}[(unit_x, unit_y)]
+        return first if abs(offset - 1.5) <= (depth + 1) * 0.5 else third
+
+    heart_rows = ["............", "..xxx..xxx..", ".xxxxxxxxxx.", ".xxxxxxxxxx.", ".xxxxxxxxxx.", ".xxxxxxxxxx.",
+                  "..xxxxxxxx..", "...xxxxxx...", "....xxxx....", ".....xx.....", "............", "............"]
+
+    def heart(dx, dy, first, second, third):
+        if heart_rows[dy][dx] == "x":
+            return second if 3 <= dy <= 5 and 4 <= dx <= 7 else first
+        return third
+
+    def frames(dx, dy, first, second, third):
+        ring = min(dx, dy, 11 - dx, 11 - dy) // 2
+        return (first, second, third)[ring]
+
+    blocks = [pinwheel, star, heart, frames]
+    schemes = [("r", "P", "W"), ("b", "y", "S"), ("p", "w", "Y"), ("g", "L", "y"),
+               ("v", "o", "u"), ("t", "r", "c"), ("o", "Y", "S"), ("B", "s", "w")]
+    for index in range(16):
+        across, down = index % 4, index // 4
+        block = blocks[(across + down) % 4]
+        first, second, third = schemes[(across * 3 + down * 5) % len(schemes)]
+        left, top = 1 + across * 14, 1 + down * 14
+        for dy in range(12):
+            for dx in range(12):
+                canvas.put(left + dx, top + dy, block(dx, dy, first, second, third))
+    for line in (13, 27, 41):  # squares where the strips between the blocks cross
+        for other in (13, 27, 41):
+            canvas.rect(line, other, 2, 2, "y")
+    return canvas.rows()
+
+
 PICTURES = [
     # id, title, category, rows
     ("cat", "Cat", "animals", CAT),
@@ -2053,6 +3362,9 @@ PICTURES = [
     ("lion", "Lion", "animals", lion()),
     ("dinosaur-land", "Dinosaur Land", "animals", dinosaur_land()),
     ("rainbow-butterfly", "Rainbow Butterfly", "animals", rainbow_butterfly()),
+    ("giraffe", "Giraffe", "animals", giraffe()),
+    ("chameleon", "Chameleon", "animals", chameleon()),
+    ("toucan", "Toucan", "animals", toucan()),
     ("fish", "Fish", "sea", FISH),
     ("whale", "Whale", "sea", WHALE),
     ("crab", "Crab", "sea", CRAB),
@@ -2061,12 +3373,16 @@ PICTURES = [
     ("sea-turtle", "Sea Turtle", "sea", sea_turtle()),
     ("coral-reef", "Coral Reef", "sea", coral_reef()),
     ("submarine", "Submarine", "sea", submarine()),
+    ("jellyfish", "Jellyfish", "sea", jellyfish()),
+    ("dolphins", "Dolphins", "sea", dolphins()),
     ("rocket", "Rocket", "space", ROCKET),
     ("planet", "Planet", "space", PLANET),
     ("alien", "Alien", "space", ALIEN),
     ("blast-off", "Blast Off", "space", blast_off()),
     ("astronaut", "Astronaut", "space", astronaut()),
     ("solar-system", "Solar System", "space", solar_system()),
+    ("galaxy", "Galaxy", "space", galaxy()),
+    ("flying-saucer", "Flying Saucer", "space", flying_saucer()),
     ("ice-cream", "Ice Cream", "food", ICE_CREAM),
     ("cupcake", "Cupcake", "food", CUPCAKE),
     ("watermelon", "Watermelon", "food", WATERMELON),
@@ -2076,6 +3392,9 @@ PICTURES = [
     ("birthday-cake", "Birthday Cake", "food", birthday_cake()),
     ("donuts", "Donuts", "food", donuts()),
     ("lollipops", "Lollipops", "food", lollipops()),
+    ("fruit-bowl", "Fruit Bowl", "food", fruit_bowl()),
+    ("gingerbread-house", "Gingerbread House", "food", gingerbread_house()),
+    ("pancakes", "Pancakes", "food", pancakes()),
     ("car", "Car", "vehicles", CAR),
     ("sailboat", "Sailboat", "vehicles", SAILBOAT),
     ("train", "Train", "vehicles", TRAIN),
@@ -2085,6 +3404,9 @@ PICTURES = [
     ("digger", "Digger", "vehicles", digger()),
     ("steam-train", "Steam Train", "vehicles", steam_train()),
     ("balloon-festival", "Balloon Festival", "vehicles", balloon_festival()),
+    ("race-car", "Race Car", "vehicles", race_car()),
+    ("airplane", "Airplane", "vehicles", airplane()),
+    ("monster-truck", "Monster Truck", "vehicles", monster_truck()),
     ("flower", "Flower", "nature", FLOWER),
     ("tree", "Apple Tree", "nature", TREE),
     ("mushroom", "Mushroom", "nature", MUSHROOM),
@@ -2096,12 +3418,19 @@ PICTURES = [
     ("snowy-night", "Snowy Night", "nature", snowy_night()),
     ("island-sunset", "Island Sunset", "nature", island_sunset()),
     ("flower-garden", "Flower Garden", "nature", flower_garden()),
+    ("lighthouse", "Lighthouse", "nature", lighthouse()),
+    ("volcano", "Volcano", "nature", volcano()),
+    ("tulip-fields", "Tulip Fields", "nature", tulip_fields()),
     ("heart", "Heart", "fun", HEART),
     ("robot", "Robot", "fun", ROBOT),
     ("castle", "Castle", "fun", castle()),
     ("unicorn", "Unicorn", "fun", unicorn()),
     ("fireworks", "Fireworks", "fun", fireworks()),
     ("mandala", "Mandala", "fun", mandala()),
+    ("dragon", "Dragon", "fun", dragon()),
+    ("ferris-wheel", "Ferris Wheel", "fun", ferris_wheel()),
+    ("christmas-tree", "Christmas Tree", "fun", christmas_tree()),
+    ("quilt", "Patchwork Quilt", "fun", quilt()),
 ]
 
 

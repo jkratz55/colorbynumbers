@@ -1,13 +1,13 @@
 # Pictures converted from public-domain images
 
-Most bundled pictures are drawn in `Tools/make-pictures.py`. The forty below were
+Most bundled pictures are drawn in `Tools/make-pictures.py`. The fifty below were
 converted from photographs, paintings, prints and posters instead, so they can be
 much larger and use many more colors than anything drawn by hand.
 
 Every source is in the **public domain**: a work of the U.S. government, a
 painting or print whose artist died long ago, or a photo its photographer
-released. Each was checked on Wikimedia Commons on 2026-11-29 (license "Public
-domain", copyrighted: false). Images under any license, Creative Commons included, are not
+released. Each was checked on Wikimedia Commons when it was added, most recently
+on 2026-11-30 (license "Public domain", copyrighted: false). Images under any license, Creative Commons included, are not
 used.
 
 | Picture | File | Original | Public domain because | Source |
@@ -52,6 +52,16 @@ used.
 | Toys | `puzzle-toys.json` | August Macke, *Little Walter's Toys* (1912) | artist died 1914 | [Commons](https://commons.wikimedia.org/wiki/File:August_Macke_-_Little_Walter%27s_Toys_-_Google_Art_Project.jpg) |
 | Bubbles | `puzzle-bubbles.json` | Wassily Kandinsky, *Several Circles* (1926) | artist died 1944 | [Commons](https://commons.wikimedia.org/wiki/File:Vassily_Kandinsky,_1926_-_Several_Circles,_Gugg_0910_25.jpg) |
 | Humpty Dumpty | `puzzle-humpty-dumpty.json` | W. W. Denslow, cover of *Denslow's Humpty Dumpty* (1903) | artist died 1915 | [Commons](https://commons.wikimedia.org/wiki/File:Denslow-PictureBooks-1903-Humpty_Dumpty-01.jpg) |
+| Black Cat | `puzzle-black-cat.json` | Théophile Steinlen, *Tournée du Chat Noir* poster (1896) | artist died 1923 | [Commons](https://commons.wikimedia.org/wiki/File:Th%C3%A9ophile_Alexandre_Steinlen_-_Tourn%C3%A9e_du_Chat_Noir_-_Google_Art_Project.jpg) |
+| Puffin | `puzzle-puffin.json` | Atlantic puffin (2009) | U.S. Fish and Wildlife Service photo | [Commons](https://commons.wikimedia.org/wiki/File:Atlantic_puffin_(4188077944).jpg) |
+| Cockatoos | `puzzle-cockatoos.json` | Ohara Koson, two cockatoos on a perch, woodblock print | artist died 1945 | [Commons](https://commons.wikimedia.org/wiki/File:Koson-Hoson_Papageie.jpg) |
+| Red Horses | `puzzle-red-horses.json` | Franz Marc, *Grazing Horses IV (The Red Horses)* (1911) | artist died 1916 | [Commons](https://commons.wikimedia.org/wiki/File:Marc_-_Weidende_Pferde_-_Die_roten_Pferde.jpg) |
+| Mountain Sheep | `puzzle-mountain-sheep.json` | J. Hirt, *The National Parks Preserve Wild Life*, WPA poster (c. 1938) | U.S. government work (WPA) | [Commons](https://commons.wikimedia.org/wiki/File:The_national_parks_preserve_wild_life,_WPA_poster,_ca._1938.jpg) |
+| Crab Nebula | `puzzle-crab-nebula.json` | Crab Nebula mosaic, Hubble Space Telescope (2005) | NASA / ESA image | [Commons](https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg) |
+| Moon Rocket | `puzzle-moon-rocket.json` | Launch of Apollo 11 on its Saturn V rocket (1969) | NASA photo | [Commons](https://commons.wikimedia.org/wiki/File:Apollo_11_Launch_-_GPN-2000-000630.jpg) |
+| Seaside Town | `puzzle-seaside-town.json` | Roger Broders, *Villers-sur-Mer en Normandie* poster (c. 1920), the view across the bay at the top | artist died 1953; published before 1931 | [Commons](https://commons.wikimedia.org/wiki/File:Villers_s-Mer_en_Normandie_-_affiche_-_Roger_Broders_-_btv1b90141873.jpg) |
+| Color Squares | `puzzle-color-squares.json` | Paul Klee, *Flora on Sand* (1927) | artist died 1940 | [Commons](https://commons.wikimedia.org/wiki/File:Paul-klee-flora-on-sand.jpg) |
+| Wee Willie Winkie | `puzzle-wee-willie-winkie.json` | *Wee Willie Winkie runs through the town…*, WPA library poster (1940) | U.S. government work (WPA) | [Commons](https://commons.wikimedia.org/wiki/File:Wee_Willie_Winkie_runs_through_the_town_..._to_count_the_many_children_reading_library_books_LCCN98509697.jpg) |
 
 ## These files are not regenerated
 
@@ -67,8 +77,8 @@ and a changed grid no longer matches the children's saved progress.
 2. Crop it to a square around the subject; the converter takes the centre square
    of whatever it is given. Lettering or a neighbouring figure that ends up inside
    the square can be painted over with the background color first (done for Fancy
-   Fish, Geyser and Humpty Dumpty), and a faded print can take a little more
-   saturation.
+   Fish, Geyser, Humpty Dumpty and Black Cat), and a faded print or a hazy photo
+   can take a little more saturation.
 3. Convert it, picking a size (cells per side, up to 64) and a color limit (up to 32):
 
    ```sh
