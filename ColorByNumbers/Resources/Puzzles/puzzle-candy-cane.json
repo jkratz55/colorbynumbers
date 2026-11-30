@@ -1,0 +1,43 @@
+{
+  "id": "candy-cane",
+  "title": "Candy Cane",
+  "category": "christmas",
+  "palette": {
+    "G": "#1B5E20",
+    "L": "#DCEDC8",
+    "P": "#F8BBD0",
+    "g": "#43A047",
+    "r": "#E53935",
+    "w": "#FFFFFF"
+  },
+  "rows": [
+    "LLLLLLLLLLLLLLLLLLLLLLLw",
+    "LLLLLLLLLLLLLLLLLLLLLLLL",
+    "LLLLLLLLLLLLrwwLLLLLLLLL",
+    "LLLLLLLLLLrrwwwrrLLLLLLL",
+    "LLLLLLLLLrrrwwrrrrLLLLLL",
+    "LLLLLLLLLrrrrwrrwwLLLLLL",
+    "LLLLLLLLwwrrrLwwwwwLLLLL",
+    "LLLLLLLLwwwwLLLwwwwLLLLL",
+    "LLLLLLLrwwwLLLLLwrrwLwLL",
+    "LLLLLLLrrrrLLLLLrrrrLLLL",
+    "LLLLLLLrrrrLLLLLrwwrLLLL",
+    "LLLLLLLwwwwLLLLLwwwwLLLL",
+    "LLLLLLLwwwwLLLLLwwwwLLLL",
+    "LLLLgLLrwwrLLgLLLwwLLLLL",
+    "LLLLgggrrrrgggwLLLLLLLLL",
+    "LLLLgGggGGggGgLLwLLLLLLL",
+    "LLLLgGggGGggGgLLLLLLLLLL",
+    "LLLLgggwggwgggLLLLLLLLLL",
+    "LLLwgLLggggLLgLwwrrLLLLL",
+    "LLLLLLLgrrgLLLLwwrrwLLLL",
+    "LLLLLwggrrgPLLrrwrwwwLLP",
+    "LLLLLgggrrgPPLrrrrrrrPPP",
+    "LLLLLLLgwwgPLLwwwrwrrLLP",
+    "LLLLLLLwwwwLLLLwrrwwLLLL",
+    "LLLLLLLrwwrLLLLLrrwLLLLL",
+    "LLLLLLLrrrrLLLLLLLLLLLLL",
+    "LLLLLLLLrrLLLLLLLLLLLLLL",
+    "LLLLLLwLLLLLLLLLLLLLLLLL"
+  ]
+}

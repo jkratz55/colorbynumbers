@@ -3351,6 +3351,1233 @@ def quilt():
     return canvas.rows()
 
 
+# --- Christmas ---------------------------------------------------------------
+
+def sprinkle(canvas, count, key, over, seed=1, top=0, bottom=None):
+    """Scatters `count` single cells (snowflakes, stars) over the given colors.
+
+    The scatter comes from a fixed sequence, so a picture is the same on every run.
+    """
+    bottom = canvas.height if bottom is None else bottom
+    state = seed * 7919 + 13
+    for _ in range(count):
+        state = (state * 1103515245 + 12345) % 2147483648
+        column = (state >> 8) % canvas.width
+        state = (state * 1103515245 + 12345) % 2147483648
+        canvas.put(column, top + (state >> 8) % (bottom - top), key, over)
+
+
+def stroke(canvas, points, thickness, key, over=None):
+    """A line through `points`, `thickness` cells wide."""
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        steps = int(max(abs(x1 - x0), abs(y1 - y0)) * 2) + 1
+        for step in range(steps + 1):
+            along = step / steps
+            canvas.circle(x0 + (x1 - x0) * along, y0 + (y1 - y0) * along, thickness / 2, key, over)
+
+
+def holly(canvas, cx, cy, key="G", vein="g", berries="r"):
+    """Two holly leaves with three berries where they meet."""
+    leaf(canvas, cx - 3.5, cy - 0.5, 7, 3.4, 15, key, vein=vein)
+    leaf(canvas, cx + 3.5, cy - 0.5, 7, 3.4, -15, key, vein=vein)
+    canvas.dots([(int(cx) - 1, int(cy)), (int(cx), int(cy) - 1), (int(cx), int(cy))], berries)
+
+
+def bow(canvas, cx, cy, size, key, shade):
+    """A ribbon bow: two loops, two tails and a knot."""
+    for side in (-1, 1):
+        canvas.polygon([(cx, cy + 0.5), (cx + side * size * 0.3, cy + size * 1.35),
+                        (cx + side * size * 0.85, cy + size * 1.2)], key)
+        canvas.polygon([(cx, cy), (cx + side * size, cy - size * 0.62), (cx + side * size, cy + size * 0.62)], key)
+        canvas.polygon([(cx + side * size * 0.3, cy), (cx + side * size * 0.8, cy - size * 0.24),
+                        (cx + side * size * 0.8, cy + size * 0.24)], shade)
+    canvas.circle(cx, cy, size * 0.27, shade)
+
+
+def santa():
+    """Santa Claus, with a snowy beard, rosy cheeks and holly in his hat."""
+    width, height = 48, 56
+    canvas = Canvas(width, height, "B")
+    for column in range(width):
+        canvas.rect(column, 0, 1, round(13 + 1.6 * math.sin(column / 5.0)), "n")
+    sprinkle(canvas, 46, "w", "nB", seed=1)
+    sprinkle(canvas, 22, "S", "nB", seed=2)
+
+    # Coat, fur trim, belt and buckle.
+    canvas.ellipse(24, 62, 26, 19, "r")
+    canvas.rect(21, 43, 6, 13, "w")
+    canvas.rect(0, 51, width, 3, "k", over="rw")
+    canvas.rect(20, 50, 8, 5, "y")
+    canvas.rect(22, 51, 4, 3, "k")
+
+    # Beard, with a scalloped edge and a few curls.
+    canvas.ellipse(24, 34, 15, 13.5, "w")
+    for cx in (12.5, 18, 24, 30, 35.5):
+        canvas.circle(cx, 33 + 13.5 * math.sqrt(1 - ((cx - 24) / 15) ** 2), 3.1, "w")
+    for column, row in [(13, 35), (17, 39), (22, 42), (27, 39), (32, 36), (15, 43), (30, 44), (24, 46), (20, 36),
+                        (34, 40)]:
+        canvas.dots([(column, row), (column + 1, row + 1), (column + 2, row + 1)], "X", over="w")
+
+    # Face.
+    canvas.ellipse(24, 25, 11.5, 7.5, "c")
+    canvas.circle(16.5, 27.5, 2.2, "P")
+    canvas.circle(31.5, 27.5, 2.2, "P")
+    canvas.ellipse(19, 31, 5.5, 2.6, "X")   # moustache
+    canvas.ellipse(29, 31, 5.5, 2.6, "X")
+    canvas.circle(24, 28, 2.3, "p")
+    canvas.rect(22, 33, 4, 2, "R")
+    for left in (18, 28):
+        canvas.rect(left, 22, 2, 3, "k")
+        canvas.put(left, 22, "w")
+        canvas.rect(left - 1, 21, 4, 1, "X")
+
+    # Hat: the tip flops over to a pompom.
+    canvas.polygon([(10, 17), (13, 9), (22, 3), (33, 4), (40, 10), (38, 17)], "r")
+    canvas.polygon([(33, 4), (42, 7), (46, 16), (43, 18), (38, 10)], "r")
+    canvas.line(34, 6, 39, 11, "R")
+    canvas.line(35, 6, 40, 11, "R")
+    canvas.line(15, 9, 13, 15, "R")
+    canvas.rect(8, 16, 30, 5, "w")
+    canvas.circle(8.5, 18.5, 2.5, "w")
+    canvas.circle(37.5, 18.5, 2.5, "w")
+    canvas.dots([(11, 17), (17, 19), (23, 17), (29, 19), (35, 17)], "X")
+    canvas.circle(44.5, 19.8, 2.8, "w")
+    holly(canvas, 15, 18, key="g", vein="G")
+    return canvas.rows()
+
+
+def reindeer():
+    """A reindeer with fairy lights strung between its antlers."""
+    width, height = 52, 56
+    canvas = Canvas(width, height, "s")
+    for column in range(width):
+        edge = round(30 + 1.5 * math.sin(column / 6.0))
+        canvas.rect(column, edge, 1, height - edge, "S")
+    canvas.wavy_band(47, "w", swing=1.4, waves=1.3, shift=0.2)
+    pine(canvas, 5, 33, 13, "G", snow="w")
+    pine(canvas, 47, 31, 15, "G", snow="w")
+    pine(canvas, 12, 39, 7, "g", snow="w")
+    sprinkle(canvas, 44, "w", "sS", seed=3, bottom=46)
+
+    # Neck and chest, with a collar of bells.
+    canvas.polygon([(19, 34), (33, 34), (38, 56), (14, 56)], "h")
+    canvas.ellipse(26, 54, 6, 8, "e")
+    canvas.polygon([(18, 40), (34, 40), (35, 44), (17, 44)], "r")
+    for cx in (20.5, 26, 31.5):
+        canvas.circle(cx, 45.5, 1.8, "y")
+        canvas.put(int(cx), 46, "k")
+
+    # Antlers, then the string of lights between them.
+    for side in (-1, 1):
+        def at(dx, y):
+            return (26 + side * dx, y)
+        stroke(canvas, [at(5, 18), at(9, 12), at(13, 3)], 2.2, "H")
+        stroke(canvas, [at(8, 13), at(4, 8)], 1.8, "H")
+        stroke(canvas, [at(10, 10), at(16, 9), at(19, 5)], 1.8, "H")
+        stroke(canvas, [at(12, 6), at(8, 2)], 1.6, "H")
+    for column in range(13, 40):
+        row = round(4 + 6 * (1 - ((column + 0.5 - 26) / 13) ** 2))
+        canvas.put(column, row, "k")
+        if column % 3 == 2:
+            canvas.rect(column, row + 1, 1, 2, "rybgp"[column // 3 % 5])
+
+    # Head: ears, muzzle, nose and eyes.
+    for side in (-1, 1):
+        canvas.polygon([(26 + side * 8, 21), (26 + side * 18, 16), (26 + side * 15, 25), (26 + side * 9, 26)], "h")
+        canvas.polygon([(26 + side * 10.5, 21.5), (26 + side * 16, 18.5), (26 + side * 14, 23.5)], "P")
+    canvas.ellipse(26, 26, 10, 9.5, "h")
+    canvas.polygon([(24, 17), (28, 17), (26, 21)], "H")
+    canvas.ellipse(26, 32.5, 7.5, 5.5, "e")
+    canvas.ellipse(26, 30, 3.2, 2.3, "k")
+    canvas.put(24, 29, "w")
+    canvas.dots([(22, 34), (23, 35), (24, 36), (25, 36), (26, 36), (27, 36), (28, 35), (29, 34)], "H")
+    canvas.rect(19, 22, 3, 3, "w")
+    canvas.rect(30, 22, 3, 3, "w")
+    canvas.rect(20, 23, 2, 2, "k")
+    canvas.rect(30, 23, 2, 2, "k")
+    return canvas.rows()
+
+
+def snowman():
+    """A big snowman in a top hat, scarf and mittens."""
+    width, height = 44, 56
+    canvas = Canvas(width, height, "b")
+    for column in range(width):
+        edge = round(31 + 1.5 * math.sin(column / 5.0 + 1))
+        canvas.rect(column, edge, 1, height - edge, "s")
+    canvas.wavy_band(46, "S", swing=0.8, waves=1.5, shift=0.3)
+    pine(canvas, 5, 30, 16, "G", snow="w")
+    pine(canvas, 39, 34, 12, "G", snow="w")
+    sprinkle(canvas, 40, "w", "bs", seed=5, bottom=46)
+    canvas.dots([(3, 50), (9, 53), (35, 51), (40, 54), (31, 49), (12, 49)], "w", over="S")
+
+    # Twig arms with mittens.
+    canvas.line(14, 27, 6, 20, "H")
+    canvas.line(9, 23, 8, 19, "H")
+    canvas.line(30, 27, 38, 20, "H")
+    canvas.line(35, 23, 36, 19, "H")
+    canvas.circle(5, 19, 2.3, "t")
+    canvas.circle(39, 19, 2.3, "t")
+
+    # Three snowballs, shaded on one side.
+    for centre_y, radius in [(42.5, 11), (27.5, 8), (15, 6.2)]:
+        canvas.circle(22, centre_y, radius, "X")
+        canvas.circle(21.4, centre_y - 0.5, radius - 0.9, "w")
+
+    # Hat, face, scarf and buttons.
+    canvas.rect(17, 2, 10, 7, "k")
+    canvas.rect(14, 9, 16, 2, "k")
+    canvas.rect(17, 6, 10, 2, "r")
+    canvas.rect(21, 6, 2, 2, "y")
+    canvas.rect(19, 13, 2, 2, "k")
+    canvas.rect(24, 13, 2, 2, "k")
+    canvas.polygon([(21.5, 15.2), (21.5, 17.8), (29, 16.5)], "o")
+    canvas.dots([(17, 17), (18, 18), (20, 19), (22, 19), (24, 19)], "k")
+    for column in range(15, 29):
+        canvas.rect(column, 20, 1, 3, "g" if column // 2 % 2 else "r")
+    for row in range(23, 33):
+        canvas.rect(26, row, 4, 1, "g" if row // 2 % 2 else "r")
+    canvas.dots([(26, 33), (28, 33)], "r")
+    for row in (25, 29, 38, 43, 48):
+        canvas.rect(21, row, 2, 2, "k")
+    return canvas.rows()
+
+
+def wreath():
+    """A leafy wreath with berries, baubles and a big red bow, hung on a door."""
+    size = 52
+    canvas = Canvas(size, size, "h")
+    for column in (6, 19, 32, 45):
+        canvas.rect(column, 0, 1, size, "H")
+    canvas.rect(25, 0, 2, 7, "r")
+
+    cx, cy = 26, 24
+    canvas.fill(lambda x, y: 10.5 <= math.hypot(x - cx, y - cy) <= 19, "G")
+    for index in range(24):
+        for ring, (radius, key) in enumerate([(17.3, "g"), (14.6, "l"), (11.9, "g")]):
+            degrees = index * 15 + ring * 7.5
+            turn = math.radians(degrees)
+            lean = 40 if (index + ring) % 2 else -40
+            leaf(canvas, cx + radius * math.cos(turn), cy + radius * math.sin(turn), 6.5, 2.8, degrees + 90 + lean, key)
+
+    def around(degrees, radius):
+        turn = math.radians(degrees)
+        return cx + radius * math.cos(turn), cy + radius * math.sin(turn)
+
+    for degrees in (20, 75, 140, 200, 250, 310):
+        x, y = around(degrees, 15)
+        canvas.circle(x, y, 1.3, "r")
+        canvas.circle(x + 2.2, y + 1.4, 1.3, "r")
+    for index, degrees in enumerate((45, 105, 165, 225, 285, 345)):
+        x, y = around(degrees, 14.5)
+        canvas.circle(x, y, 2.3, "y" if index % 2 == 0 else "b")
+        canvas.put(int(x) - 1, int(y) - 1, "w")
+    sprinkle(canvas, 60, "w", "gl", seed=4)
+    bow(canvas, 26, 41, 8, "r", "R")
+    return canvas.rows()
+
+
+def fireplace():
+    """Stockings hung by a crackling fire, and the cat asleep on the rug."""
+    width, height = 56, 52
+    canvas = Canvas(width, height, "S")
+    for row in range(1, 44, 4):  # wallpaper
+        for column in range(2 + (row // 4 % 2) * 3, width, 6):
+            canvas.put(column, row, "w")
+    canvas.rect(0, 44, width, 8, "h")
+    for row in (46, 49):
+        canvas.rect(0, row, width, 1, "H")
+
+    # Stonework, in courses of blocks.
+    left, top = 8, 14
+    for row in range(top, 42):
+        course = (row - top) // 3
+        for column in range(left, 48):
+            shifted = column - left + (3 if course % 2 else 0)
+            if (row - top) % 3 == 2 or shifted % 6 == 5:
+                canvas.put(column, row, "x")
+            else:
+                canvas.put(column, row, "e" if (shifted // 6 + course * 2) % 3 == 0 else "X")
+    canvas.rect(5, 42, 46, 2, "d")
+    canvas.rect(5, 11, 46, 3, "H")
+    canvas.rect(4, 11, 48, 1, "h")
+
+    # The fire.
+    canvas.rect(19, 26, 18, 16, "k")
+    canvas.rect(20, 25, 16, 1, "k")
+    canvas.rect(22, 24, 12, 1, "k")
+    canvas.polygon([(21, 40), (22, 33), (24.5, 36), (27.5, 27), (30.5, 35), (32.5, 31), (35, 40)], "r")
+    canvas.polygon([(23, 40), (24, 35), (26, 37), (27.5, 31), (30, 37), (31.5, 34), (33, 40)], "o")
+    canvas.polygon([(25, 40), (26.5, 36), (27.5, 34), (29.5, 37), (31, 40)], "y")
+    canvas.dots([(23, 30), (32, 28), (29, 26), (21, 28)], "o", over="k")
+    canvas.rect(21, 39, 14, 3, "h")
+    canvas.rect(21, 39, 1, 3, "H")
+    canvas.rect(34, 39, 1, 3, "H")
+    canvas.rect(24, 40, 8, 1, "H")
+
+    # Four stockings.
+    for left, key, trim in [(10, "r", "g"), (20, "g", "r"), (30, "b", "y"), (40, "v", "y")]:
+        canvas.rect(left + 1, 13, 1, 1, "y")
+        canvas.rect(left, 14, 5, 2, "w")
+        canvas.rect(left, 16, 5, 4, key)
+        canvas.rect(left, 20, 7, 3, key)
+        canvas.rect(left + 5, 20, 2, 3, trim)
+        canvas.rect(left, 21, 2, 2, trim)
+        canvas.rect(left, 17, 5, 1, trim)
+
+    # On the mantel: a garland, two candles and a clock.
+    canvas.rect(24, 3, 8, 8, "h")
+    canvas.rect(25, 2, 6, 1, "h")
+    canvas.circle(28, 6.5, 2.8, "W")
+    canvas.line(28, 6, 28, 5, "k")
+    canvas.put(29, 6, "k")
+    for column in range(12, 44):
+        canvas.rect(column, 9 + round(0.8 * math.sin(column / 2.2)), 1, 2, "G" if column % 3 == 0 else "g")
+    for column in range(13, 44, 6):
+        canvas.put(column, 10, "r")
+        canvas.put(column + 3, 9, "y")
+    for left in (7, 47):
+        canvas.rect(left, 5, 2, 5, "r")
+        canvas.rect(left - 1, 10, 4, 1, "y")
+        canvas.rect(left, 3, 2, 2, "y")
+        canvas.put(left, 2, "o")
+
+    # A present on the hearth, and the cat on the rug.
+    canvas.rect(40, 37, 6, 5, "v")
+    canvas.rect(42, 37, 2, 5, "y")
+    canvas.dots([(41, 36), (44, 36)], "y")
+    canvas.rect(10, 46, 38, 5, "r")
+    canvas.rect(10, 47, 38, 1, "w")
+    canvas.rect(10, 49, 38, 1, "w")
+    for row in (46, 48, 50):
+        canvas.dots([(9, row), (48, row)], "y")
+    canvas.ellipse(22, 47, 5.5, 2.4, "o")
+    canvas.circle(16, 46.5, 2.3, "o")
+    canvas.dots([(14, 44), (17, 44)], "o")
+    canvas.dots([(20, 45), (22, 45), (24, 45), (21, 47), (23, 47), (25, 47)], "O", over="o")
+    canvas.dots([(15, 46), (17, 46)], "k")
+    canvas.line(27, 48, 29, 46, "o")
+    return canvas.rows()
+
+
+def santas_sleigh():
+    """Santa and his reindeer flying past the moon, high above a snowy village."""
+    width, height = 60, 44
+    canvas = Canvas(width, height, "n")
+    canvas.circle(30, 14, 13, "Y")
+    for cx, cy, radius in [(25, 8, 2.2), (35, 19, 2.6), (27, 21, 1.6), (37, 7, 1.4)]:
+        canvas.circle(cx, cy, radius, "c")
+    sprinkle(canvas, 30, "w", "n", seed=7, bottom=27)
+
+    # The village: far hills, houses under snowy roofs, a church and firs.
+    canvas.wavy_band(31, "B", swing=1.6, waves=1.3, shift=0.4)
+    canvas.wavy_band(39, "w", swing=0.8, waves=2.0, shift=0.1)
+
+    def house(left, top, wide, wall, peak):
+        canvas.rect(left, top, wide, 40 - top, wall)
+        canvas.polygon([(left - 1, top), (left + wide / 2, top - peak), (left + wide + 1, top)], "w")
+        canvas.rect(left - 1, top, wide + 2, 1, "S")
+        canvas.rect(left + 1, top + 2, 2, 2, "y")
+        canvas.rect(left + wide - 3, top + 2, 2, 2, "y")
+        canvas.rect(left + wide // 2 - 1, 37, 2, 3, "H")
+
+    canvas.rect(26, 27, 2, 5, "d")   # chimney, with smoke
+    canvas.dots([(26, 26), (26, 25), (27, 24), (27, 23), (28, 22), (28, 21)], "x")
+    house(3, 33, 10, "d", 5)
+    house(18, 32, 11, "R", 5)
+    house(33, 34, 9, "d", 4)
+    canvas.rect(46, 33, 12, 7, "V")
+    canvas.polygon([(45, 33), (52, 28), (59, 33)], "w")
+    canvas.rect(50, 22, 4, 12, "V")
+    canvas.polygon([(49.5, 22), (52, 16), (54.5, 22)], "w")
+    canvas.rect(51, 24, 2, 3, "y")
+    canvas.rect(47, 35, 2, 3, "y")
+    canvas.rect(55, 35, 2, 3, "y")
+    canvas.rect(51, 36, 2, 4, "H")
+    pine(canvas, 15, 31, 7, "G", snow="w")
+    pine(canvas, 31, 32, 6, "G", snow="w")
+    pine(canvas, 44, 31, 7, "G", snow="w")
+    canvas.dots([(5, 41), (16, 42), (27, 41), (38, 42), (49, 41), (56, 42), (10, 43), (33, 43)], "S", over="w")
+
+    # The team, climbing to the right.
+    deer = sprite([
+        "......H.H.",
+        ".......H..",
+        "......hhh.",
+        "h.....hhhH",
+        "hhhhhhhh..",
+        "hhhhhhhh..",
+        ".h.h..h.h.",
+        "h..h..h..h",
+    ])
+    canvas.line(15, 19, 46, 11, "R")
+    for left, top in [(18, 12), (29, 9), (40, 6)]:
+        canvas.stamp(deer, left, top)
+    canvas.stamp(sprite([
+        ".....rw.......",
+        "....rrr.......",
+        "....ccc.......",
+        "gg..www.......",
+        "ggg.rrrr......",
+        "RRRRRRRRR...R.",
+        "rrrrrrrrrr.rr.",
+        ".rrrrrrrrrrr..",
+        "..y......y....",
+        "yyyyyyyyyyyyy.",
+    ]), 2, 14)
+    return canvas.rows()
+
+
+def nutcracker():
+    """A wooden nutcracker soldier standing to attention."""
+    canvas = Canvas(20, 60, "s")   # the left half; the right half mirrors it
+    sprinkle(canvas, 16, "w", "s", seed=6)
+    canvas.rect(18, 0, 2, 3, "r")            # plume
+    canvas.rect(12, 3, 8, 12, "k")           # hat
+    canvas.rect(12, 3, 8, 1, "y")
+    canvas.rect(12, 12, 8, 3, "y")
+    canvas.dots([(13, 13), (16, 13), (19, 13)], "r")
+    canvas.circle(20, 8, 2.4, "y")
+    canvas.rect(19, 7, 1, 2, "r")
+    canvas.rect(13, 5, 1, 6, "x")
+    canvas.rect(10, 15, 2, 12, "w")          # hair
+    canvas.rect(12, 15, 8, 11, "c")          # face
+    canvas.rect(13, 16, 4, 1, "k")
+    canvas.rect(14, 17, 3, 3, "w")
+    canvas.rect(15, 18, 2, 2, "k")
+    canvas.circle(13.5, 20.5, 1.3, "p")
+    canvas.rect(18, 19, 2, 3, "a")
+    canvas.rect(13, 22, 7, 1, "k")           # moustache
+    canvas.put(12, 21, "k")
+    canvas.rect(16, 23, 4, 2, "w")           # teeth
+    canvas.rect(15, 25, 5, 1, "R")
+
+    canvas.rect(9, 26, 11, 18, "r")          # jacket
+    canvas.polygon([(13, 26), (20, 26), (20, 31), (17, 31)], "w")   # beard
+    canvas.rect(5, 29, 4, 12, "r")           # arm
+    canvas.rect(9, 30, 1, 12, "R")
+    canvas.rect(5, 27, 5, 2, "y")            # epaulette
+    canvas.dots([(5, 29), (7, 29), (9, 29)], "y")
+    canvas.rect(5, 39, 4, 2, "y")
+    canvas.rect(5, 41, 4, 3, "c")
+    for row in (33, 36, 39):
+        canvas.rect(12, row, 5, 1, "y")
+        canvas.rect(17, row - 1, 2, 2, "y")
+    canvas.rect(9, 42, 11, 3, "k")           # belt
+    canvas.rect(17, 42, 3, 3, "y")
+    canvas.put(19, 43, "k")
+    canvas.rect(10, 45, 9, 8, "B")           # trousers
+    canvas.rect(19, 45, 1, 2, "B")
+    canvas.rect(10, 45, 1, 8, "y")
+    canvas.rect(9, 53, 10, 4, "k")           # boots
+    canvas.rect(9, 53, 10, 1, "y")
+    canvas.rect(4, 57, 16, 3, "G")           # stand
+    canvas.rect(4, 57, 16, 1, "g")
+    return canvas.rows(mirror=True)
+
+
+def candy_stick(canvas, points, thickness, first="r", second="w", band=2.0):
+    """A striped stick through `points`, as for a candy cane."""
+    travelled = 0.0
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        length = math.hypot(x1 - x0, y1 - y0)
+        steps = int(length * 3) + 1
+        for step in range(steps + 1):
+            along = step / steps
+            key = first if int((travelled + length * along) / band) % 2 == 0 else second
+            canvas.circle(x0 + (x1 - x0) * along, y0 + (y1 - y0) * along, thickness / 2, key)
+        travelled += length
+
+
+def elf():
+    """One of Santa's elves, with a candy cane in one hand and a present in the other."""
+    width, height = 44, 56
+    canvas = Canvas(width, height, "u")
+    sprinkle(canvas, 30, "w", "u", seed=8, bottom=52)
+    canvas.rect(0, 53, width, 3, "h")
+    canvas.rect(0, 53, width, 1, "H")
+
+    # Striped stockings and curly-toed shoes.
+    for left in (16, 24):
+        for row in range(42, 50):
+            canvas.rect(left, row, 4, 1, "r" if row % 2 else "w")
+    for left, toe in [(13, 12), (24, 31)]:
+        canvas.rect(left, 50, 7, 3, "G")
+        canvas.dots([(toe, 50), (toe, 49)], "G")
+        canvas.put(toe, 48, "y")
+
+    # Tunic with a zigzag hem, belt and buckle.
+    canvas.polygon([(15, 28), (29, 28), (33, 43), (11, 43)], "g")
+    for column in range(10, 34, 4):
+        canvas.polygon([(column, 43), (column + 4, 43), (column + 2, 45.6)], "g")
+    canvas.rect(11, 37, 22, 2, "k", over="g")
+    canvas.rect(20, 36, 4, 4, "y")
+    canvas.rect(21, 37, 2, 2, "k")
+    canvas.rect(21, 33, 2, 2, "y")
+
+    # One arm up with a candy cane, the other holding a present.
+    candy_stick(canvas, [(5, 25), (5, 9), (4, 6.5), (2.5, 5.5), (1.2, 7), (1.2, 9)], 2)
+    stroke(canvas, [(15, 30), (10, 27), (6.5, 22.5)], 3, "g")
+    canvas.circle(6, 20.5, 1.9, "c")
+    canvas.rect(33, 31, 10, 9, "b")
+    canvas.rect(37, 31, 2, 9, "y")
+    canvas.rect(33, 35, 10, 1, "y")
+    canvas.dots([(36, 30), (39, 30), (37, 29), (38, 29)], "y")
+    stroke(canvas, [(29, 30), (33, 34)], 3, "g")
+    canvas.circle(34, 35.5, 1.9, "c")
+    for column in range(12, 32, 4):   # collar of points, each with a bell
+        canvas.polygon([(column, 28), (column + 4, 28), (column + 2, 32.5)], "r")
+        canvas.rect(column + 1, 31, 2, 1, "y")
+
+    # Head, with pointed ears, and the hat.
+    for side in (-1, 1):
+        canvas.polygon([(22 + side * 7.5, 18), (22 + side * 13.5, 14.5), (22 + side * 8, 24.5)], "c")
+        canvas.polygon([(22 + side * 9, 19.5), (22 + side * 11.8, 17.2), (22 + side * 9.3, 22)], "P")
+    canvas.ellipse(22, 21, 8.5, 7.5, "c")
+    canvas.rect(14, 16, 16, 1, "o")
+    canvas.dots([(14, 17), (15, 17), (17, 17), (20, 17), (23, 17), (26, 17), (28, 17), (29, 17)], "o")
+    for left in (18, 24):
+        canvas.rect(left, 19, 2, 3, "k")
+        canvas.put(left, 19, "w")
+    canvas.circle(16.5, 24, 1.6, "p")
+    canvas.circle(27.5, 24, 1.6, "p")
+    canvas.rect(21, 22, 2, 2, "a")
+    canvas.dots([(19, 25), (20, 26), (21, 26), (22, 26), (23, 26), (24, 25)], "R")
+    canvas.polygon([(13, 14), (31, 14), (24, 5), (15, 1)], "g")
+    canvas.line(18, 4, 16, 12, "G")
+    canvas.rect(12, 13, 20, 3, "r")
+    for column in range(13, 32, 4):
+        canvas.put(column, 14, "y")
+    canvas.circle(14.5, 1.5, 1.6, "y")
+    return canvas.rows()
+
+
+def presents():
+    """A pile of presents, each wrapped in a different paper."""
+    size = 52
+    canvas = Canvas(size, size, "W")
+    for row in range(2, 48, 5):
+        for column in range(2 + (row // 5 % 2) * 3, size, 6):
+            canvas.put(column, row, "Y")
+    canvas.rect(0, 48, size, 4, "h")
+    canvas.rect(0, 48, size, 1, "H")
+
+    def gift(left, top, wide, tall, paper, second, pattern, ribbon, knot=None):
+        for dy in range(tall):
+            for dx in range(wide):
+                canvas.put(left + dx, top + dy, second if pattern(dx, dy) else paper)
+        middle = left + wide // 2
+        canvas.rect(middle - 1, top, 2, tall, ribbon)
+        canvas.rect(left, top + tall // 2 - 1, wide, 2, ribbon)
+        if knot:
+            bow(canvas, middle, top - 1, 3.5, ribbon, knot)
+
+    def spots(dx, dy):
+        return (dx % 4 == 1 and dy % 4 == 1) or (dx % 4 == 3 and dy % 4 == 3)
+
+    gift(3, 28, 22, 20, "r", "w", spots, "g")
+    gift(27, 32, 22, 16, "b", "s", lambda dx, dy: (dx + dy) % 4 < 2, "y")
+    gift(5, 16, 16, 12, "v", "u", lambda dx, dy: (dx // 2 + dy // 2) % 2 == 0, "y")
+    gift(30, 21, 15, 11, "y", "o", lambda dx, dy: (dy + abs(dx % 6 - 3)) % 4 == 0, "r")
+    gift(8, 6, 10, 10, "t", "w", spots, "p", knot="R")
+    gift(33, 12, 9, 9, "p", "P", lambda dx, dy: dy % 3 == 0, "b", knot="B")
+    gift(21, 39, 9, 9, "g", "l", lambda dx, dy: (dx - dy) % 4 < 2, "r", knot="R")
+    return canvas.rows()
+
+
+def penguin():
+    """A penguin in a Santa hat and scarf, carrying a present across the ice."""
+    width, height = 44, 52
+    canvas = Canvas(width, height, "s")
+    canvas.polygon([(0, 40), (0, 30), (6, 22), (12, 31), (18, 26), (24, 33), (31, 24), (38, 32), (44, 27), (44, 40)],
+                   "S")
+    canvas.polygon([(4, 24.5), (6, 22), (8, 25)], "w")
+    canvas.polygon([(29, 26.5), (31, 24), (33, 27)], "w")
+    canvas.rect(0, 38, width, 5, "b")
+    canvas.wavy_band(42, "w", swing=1.0, waves=1.5)
+    canvas.dots([(3, 46), (9, 50), (36, 48), (41, 45), (31, 50), (6, 48)], "S", over="w")
+    sprinkle(canvas, 34, "w", "s", seed=9, bottom=28)
+    for row in range(22, 44):   # the North Pole itself
+        canvas.rect(2, row, 2, 1, "r" if row // 2 % 2 else "w")
+    canvas.circle(3, 20.5, 1.9, "y")
+
+    canvas.ellipse(22, 49.5, 13, 1.6, "S")
+    canvas.ellipse(17, 47.5, 4.2, 1.8, "o")
+    canvas.ellipse(27, 47.5, 4.2, 1.8, "o")
+    canvas.rect(34, 33, 8, 8, "v")   # the present
+    canvas.rect(37, 33, 2, 8, "y")
+    canvas.rect(34, 36, 8, 2, "y")
+    canvas.dots([(36, 32), (39, 32), (37, 31), (38, 31)], "y")
+    canvas.polygon([(11, 27), (5, 36), (8, 38.5), (13.5, 33)], "k")
+    canvas.polygon([(33, 27), (39, 34), (37, 37), (30.5, 33)], "k")
+    canvas.ellipse(22, 32, 12, 15, "k")
+    canvas.ellipse(22, 35.5, 8, 11.5, "w")
+    canvas.circle(22, 17, 9, "k")
+    canvas.circle(18.5, 18, 4, "w")
+    canvas.circle(25.5, 18, 4, "w")
+    canvas.ellipse(22, 20.5, 5, 3, "w")
+    canvas.rect(18, 17, 2, 2, "k")
+    canvas.rect(24, 17, 2, 2, "k")
+    canvas.polygon([(19.5, 20), (24.5, 20), (22, 23.6)], "o")
+    canvas.dots([(16, 20), (27, 20)], "p")
+    canvas.dots([(16, 21), (27, 21)], "p")
+
+    # Scarf.
+    for column in range(12, 33):
+        canvas.rect(column, 24, 1, 3, "g" if column // 2 % 2 else "y")
+    for row in range(27, 36):
+        canvas.rect(27, row, 4, 1, "g" if row // 2 % 2 else "y")
+    canvas.dots([(27, 36), (29, 36)], "g")
+
+    # Santa hat.
+    canvas.polygon([(13, 9), (31, 9), (29, 3), (23, 0), (17, 2)], "r")
+    canvas.polygon([(25, 0), (33, 2), (36, 8), (33, 9.5), (30, 4)], "r")
+    canvas.line(30, 3, 33, 7, "R")
+    canvas.line(18, 3, 16, 7, "R")
+    canvas.rect(12, 8, 20, 3, "w")
+    canvas.circle(12.5, 9.5, 1.5, "w")
+    canvas.circle(31.5, 9.5, 1.5, "w")
+    canvas.circle(35.5, 11, 2.3, "w")
+    return canvas.rows()
+
+
+def snow_globe():
+    """A snow globe with a little house and fir trees inside."""
+    width, height = 48, 56
+    canvas = Canvas(width, height, "G")
+    for row in range(2, 50, 5):
+        for column in range(2 + (row // 5 % 2) * 3, width, 6):
+            canvas.put(column, row, "g")
+    canvas.rect(0, 50, width, 6, "h")
+    canvas.rect(0, 50, width, 1, "H")
+    canvas.rect(0, 53, width, 1, "H")
+
+    cx, cy = 24, 23
+    canvas.circle(cx, cy, 20.5, "S")
+    canvas.circle(cx, cy, 19, "s")
+    canvas.fill(lambda x, y: math.hypot(x - cx, y - cy) <= 19 and y > 33 + 1.2 * math.sin(x / 4.0), "w")
+    canvas.fill(lambda x, y: 15.5 <= math.hypot(x - cx, y - cy) <= 17
+                and -160 <= math.degrees(math.atan2(y - cy, x - cx)) <= -112, "w")
+    sprinkle(canvas, 34, "w", "s", seed=10, top=5, bottom=33)
+
+    # Inside: a fir, a house with a smoking chimney, and a little tree.
+    pine(canvas, 14, 19, 13, "G", snow="w")
+    canvas.rect(32, 20, 2, 4, "R")
+    canvas.dots([(32, 19), (33, 19)], "w")
+    canvas.dots([(33, 17), (34, 16), (34, 15), (33, 14), (33, 13), (34, 12)], "X")
+    canvas.rect(24, 26, 10, 8, "c")
+    canvas.polygon([(22.5, 26), (29, 20), (35.5, 26)], "r")
+    canvas.line(23, 25, 28, 20, "w")
+    canvas.line(29, 20, 34, 25, "w")
+    canvas.rect(28, 30, 2, 4, "h")
+    canvas.rect(25, 28, 2, 2, "y")
+    canvas.rect(31, 28, 2, 2, "y")
+    pine(canvas, 38, 27, 5, "g", snow="w")
+
+    # The stand, and holly on the table.
+    canvas.polygon([(9, 55), (39, 55), (36, 42), (12, 42)], "r")
+    canvas.rect(11, 45, 26, 2, "y")
+    canvas.rect(9, 53, 30, 2, "R")
+    canvas.rect(20, 48, 8, 3, "y")
+    canvas.rect(21, 49, 6, 1, "o")
+    holly(canvas, 5, 52, key="g", vein=None)
+    holly(canvas, 43, 52, key="g", vein=None)
+    return canvas.rows()
+
+
+def christmas_train():
+    """A steam engine bringing a Christmas tree and a wagon of presents through the snow."""
+    width, height = 60, 40
+    canvas = Canvas(width, height, "s")
+    canvas.circle(5.5, 5.5, 3.3, "y")
+    canvas.wavy_band(19, "S", swing=1.8, waves=1.2, shift=0.1)
+    canvas.wavy_band(27, "w", swing=0.8, waves=2.0, shift=0.5)
+    sprinkle(canvas, 30, "w", "sS", seed=11, bottom=26)
+    canvas.rect(0, 35, width, 2, "X")
+    for column in range(0, width, 3):
+        canvas.rect(column, 35, 2, 1, "H")
+    canvas.rect(0, 34, width, 1, "x")
+    canvas.dots([(4, 38), (13, 39), (22, 38), (31, 39), (40, 38), (49, 39), (57, 38)], "S", over="w")
+
+    # Smoke drifting back from the chimney.
+    for cx, cy, radius in [(53, 7.5, 2.2), (48, 5.2, 2.8), (41, 4, 3.2), (33, 5, 2.6), (27, 3.5, 2.0)]:
+        canvas.circle(cx, cy, radius, "w")
+    canvas.dots([(48, 6), (49, 6), (41, 5), (42, 5), (43, 5), (33, 6), (34, 6), (27, 4)], "X", over="w")
+
+    # A flat wagon with the tree, and a wagon piled with presents.
+    canvas.rect(1, 26, 14, 3, "b")
+    canvas.rect(1, 28, 14, 1, "B")
+    pine(canvas, 8, 11, 14, "g")
+    canvas.rect(7, 25, 3, 1, "H")
+    canvas.stamp(sprite([".y.", "yyy", ".y."]), 7, 8)
+    for index, (column, row) in enumerate([(8, 14), (6, 17), (10, 18), (5, 21), (8, 21), (11, 22), (3, 24), (7, 24),
+                                           (12, 24), (9, 16)]):
+        canvas.put(column, row, "rypb"[index % 4])
+    canvas.rect(15, 28, 2, 1, "k")
+    canvas.rect(17, 21, 16, 8, "r")
+    canvas.rect(17, 21, 16, 1, "R")
+    canvas.rect(17, 25, 16, 1, "y")
+    for left, top, wide, key, ribbon in [(18, 15, 5, "b", "y"), (24, 13, 4, "p", "w"), (29, 16, 3, "v", "y"),
+                                         (23, 18, 6, "t", "r")]:
+        canvas.rect(left, top, wide, 21 - top, key)
+        canvas.rect(left + wide // 2, top, 1, 21 - top, ribbon)
+    canvas.rect(33, 28, 2, 1, "k")
+
+    # The engine: cab, boiler, smokebox and chimney, with a wreath on the front.
+    canvas.ellipse(48.5, 18.5, 2.2, 2.4, "y")
+    canvas.rect(35, 13, 8, 16, "g")
+    canvas.rect(34, 12, 10, 1, "k")
+    canvas.rect(34, 11, 10, 1, "w")
+    canvas.rect(37, 15, 4, 4, "Y")
+    canvas.rect(43, 19, 11, 10, "g")
+    for column in (45, 51):
+        canvas.rect(column, 19, 1, 10, "y")
+    canvas.rect(35, 26, 19, 1, "r")
+    canvas.rect(54, 18, 3, 11, "k")
+    canvas.rect(53, 12, 3, 6, "k")
+    canvas.rect(52, 11, 5, 1, "r")
+    canvas.circle(55.5, 23.5, 1.9, "G")
+    canvas.rect(55, 23, 1, 1, "r")
+    canvas.dots([(57, 20), (57, 21)], "Y")
+    canvas.rect(35, 29, 23, 1, "k")
+    canvas.polygon([(57, 30), (60, 34), (57, 34)], "d")
+
+    def wheel(cx, cy, radius):
+        canvas.circle(cx, cy, radius, "k")
+        canvas.circle(cx, cy, radius - 1.1, "x")
+        canvas.circle(cx, cy, 0.8, "r")
+
+    for cx in (4.5, 11.5, 21.5, 28.5, 48.5, 53.5):
+        wheel(cx, 31.6, 2.4)
+    wheel(39.5, 30.5, 3.5)
+    canvas.rect(39, 30, 10, 1, "y")
+    return canvas.rows()
+
+
+def cozy_cabin():
+    """A log cabin strung with lights on a snowy Christmas Eve."""
+    width, height = 56, 48
+    canvas = Canvas(width, height, "n")
+    for column in range(width):   # northern lights
+        canvas.rect(column, round(5 + 2.5 * math.sin(column / 6.0)), 1, 2, "t")
+        canvas.rect(column, round(9 + 2.0 * math.sin(column / 5.0 + 2)), 1, 1, "v")
+    canvas.circle(48, 6.5, 3.6, "Y")
+    canvas.circle(49.6, 5.6, 3.0, "n")
+    sprinkle(canvas, 34, "w", "n", seed=18, bottom=24)
+
+    # Mountains, a line of firs, and the snow.
+    canvas.polygon([(0, 32), (0, 22), (8, 14), (16, 24), (26, 12), (37, 25), (46, 17), (56, 26), (56, 32)], "B")
+    for apex_x, apex_y in [(8, 14), (26, 12), (46, 17)]:
+        canvas.polygon([(apex_x, apex_y), (apex_x - 3, apex_y + 4), (apex_x - 1.2, apex_y + 3.2), (apex_x, apex_y + 5),
+                        (apex_x + 1.5, apex_y + 3.2), (apex_x + 3, apex_y + 4)], "w")
+    for index, centre in enumerate(range(2, width, 5)):
+        pine(canvas, centre, 22 + index % 2 * 2, 8 - index % 2 * 2, "G", snow="w")
+    canvas.wavy_band(31, "S", swing=1.0, waves=1.5)
+    canvas.wavy_band(42, "w", swing=1.2, waves=1.2, shift=0.3)
+    canvas.polygon([(25, 40), (30, 40), (37, 48), (21, 48)], "X")
+
+    # The cabin: chimney, log walls, a gable under a snowy roof.
+    canvas.rect(34, 12, 3, 10, "R")
+    canvas.rect(33, 11, 5, 1, "w")
+    for cx, cy, radius in [(36.5, 8, 1.5), (38.5, 5, 1.8), (41.5, 2.5, 2.0)]:
+        canvas.circle(cx, cy, radius, "x")
+    canvas.rect(14, 26, 26, 14, "h")
+    canvas.polygon([(14, 26), (27, 16), (40, 26)], "h")
+    for row in range(28, 40, 3):
+        canvas.rect(14, row, 26, 1, "H")
+    stroke(canvas, [(11, 27), (27, 14), (43, 27)], 2.6, "w")
+    canvas.circle(27, 22, 2.1, "y")
+    for index, column in enumerate(range(15, 40, 2)):   # fairy lights under the eaves
+        row = round(27 - (column - 11) * 13 / 16 + 2.4) if column < 27 else round(14 + (column - 27) * 13 / 16 + 2.4)
+        canvas.rect(column, row, 1, 2, "rybgp"[index % 5], over="h")
+    canvas.rect(25, 31, 5, 9, "R")
+    canvas.rect(26, 32, 3, 3, "g")
+    canvas.put(27, 33, "R")
+    canvas.put(28, 36, "y")
+    for left in (17, 33):
+        canvas.rect(left, 31, 5, 5, "y")
+        canvas.rect(left + 2, 31, 1, 5, "o")
+        canvas.rect(left, 33, 5, 1, "o")
+        canvas.rect(left - 1, 36, 7, 1, "w")
+
+    # A snowy fir on one side and a decorated tree on the other.
+    pine(canvas, 6, 28, 12, "G", snow="w")
+    pine(canvas, 49, 24, 16, "g")
+    canvas.stamp(sprite([".y.", "yyy", ".y."]), 48, 21)
+    for index, (column, row) in enumerate([(49, 27), (48, 30), (51, 31), (47, 33), (50, 34), (53, 35), (46, 36),
+                                           (49, 37), (52, 38), (45, 39), (55, 39), (50, 29), (48, 35), (51, 36),
+                                           (54, 37)]):
+        canvas.put(column, row, "rybp"[index % 4], over="g")
+    return canvas.rows()
+
+
+def angel():
+    """A Christmas angel with a golden halo, holding a star."""
+    canvas = Canvas(22, 56, "B")   # the left half; the right half mirrors it
+    for column in range(22):
+        canvas.rect(column, 0, 1, round(16 + 2 * math.sin(column / 4.0)), "n")
+    sprinkle(canvas, 16, "w", "nB", seed=12, bottom=46)
+    for column, row in [(3, 4), (10, 1), (2, 40)]:
+        canvas.stamp(sprite([".y.", "yyy", ".y."]), column, row)
+
+    # A cloud to stand on.
+    for cx, cy, radius in [(4, 52.5, 3.6), (11, 51.5, 4.2), (18, 52.5, 4.4)]:
+        canvas.circle(cx, cy, radius, "w")
+    canvas.rect(0, 53, 22, 3, "w")
+    canvas.dots([(3, 54), (4, 54), (10, 53), (11, 53), (12, 53), (17, 54), (18, 54)], "X")
+
+    # Wing, gown and sleeve.
+    canvas.polygon([(16, 20), (10, 9), (4, 7), (0, 13), (1, 28), (6, 37), (13, 30)], "w")
+    for start, end in [((4, 10), (2, 27)), ((8, 11), (6, 33)), ((12, 15), (10, 31))]:
+        canvas.line(*start, *end, "X")
+    canvas.polygon([(22, 18), (16, 18), (12, 26), (5, 50), (22, 50)], "S")
+    canvas.line(17, 29, 13, 45, "s")
+    canvas.line(20, 29, 19, 45, "s")
+    canvas.fill(lambda x, y: y > 46, "y", over="Ss")
+    canvas.dots([(7, 48), (10, 48), (13, 48), (16, 48), (19, 48)], "o")
+    canvas.rect(12, 27, 10, 2, "y", over="S")
+    canvas.polygon([(16, 19), (11, 27), (14, 31), (22, 28), (22, 24)], "s")
+    canvas.rect(18, 25, 2, 3, "w")
+    canvas.rect(20, 25, 2, 3, "c")
+    canvas.stamp(sprite(["...y", "..yy", "yyyy", ".yyy", "..yy", ".yy."]), 18, 18)
+
+    # Head, hair and halo.
+    canvas.fill(lambda x, y: 7.6 <= math.hypot(x - 22, y - 10) <= 8.9 and y < 11, "y")
+    canvas.circle(22, 11, 6.3, "a")
+    canvas.rect(15, 11, 2, 8, "a")
+    canvas.circle(22, 12.5, 4.8, "c")
+    canvas.rect(18, 8, 4, 2, "a")
+    canvas.rect(19, 12, 1, 2, "k")
+    canvas.dots([(17, 14), (18, 14), (21, 15)], "p")
+    return canvas.rows(mirror=True)
+
+
+def christmas_sweater():
+    """A knitted pattern of reindeer, snowflakes, fir trees and hearts."""
+    size = 56
+    canvas = Canvas(size, size, "W")
+
+    def repeat(rows, top, key, every, shift=0):
+        for dy, row in enumerate(rows):
+            for dx, symbol in enumerate(row):
+                if symbol != EMPTY:
+                    for left in range(shift - every, size, every):
+                        canvas.put(left + dx, top + dy, key)
+
+    def dotted(top, key, dots):
+        canvas.rect(0, top, size, 3, key)
+        for column in range(0, size, 2):
+            canvas.put(column, top + 1, dots)
+
+    for row in range(3):
+        for column in range(size):
+            canvas.put(column, row, "r" if (abs(column % 6 - 3) + row) % 3 == 0 else "w")
+    canvas.rect(0, 3, size, 12, "r")
+    repeat([
+        "......w.w.w.",
+        ".......www..",
+        "........w...",
+        ".......www..",
+        "w......www..",
+        "wwwwwwwww...",
+        ".wwwwwwww...",
+        ".wwwwwwww...",
+        ".w.w..w.w...",
+        ".w.w..w.w...",
+    ], 4, "w", 14, shift=1)
+    dotted(15, "g", "y")
+    canvas.rect(0, 18, size, 13, "b")
+    repeat([
+        "..w..w..w..",
+        "...w.w.w...",
+        "w...www...w",
+        ".w...w...w.",
+        "..ww.w.ww..",
+        "wwwwwwwwwww",
+        "..ww.w.ww..",
+        ".w...w...w.",
+        "w...www...w",
+        "...w.w.w...",
+        "..w..w..w..",
+    ], 19, "w", 14, shift=1)
+    repeat([".S.", "SSS", ".S."], 23, "S", 14, shift=13)
+    dotted(31, "G", "l")
+    repeat([
+        "....yy....",
+        "....gg....",
+        "...gggg...",
+        "..gggggg..",
+        "...gggg...",
+        "..gggggg..",
+        ".gggggggg.",
+        "..gggggg..",
+        ".gggggggg.",
+        "gggggggggg",
+    ], 35, "g", 14, shift=2)
+    repeat(["....yy...."], 35, "y", 14, shift=2)
+    repeat(["....hh...."], 45, "h", 14, shift=2)
+    repeat(["rr", "rr"], 39, "r", 14, shift=13)
+    dotted(47, "B", "s")
+    canvas.rect(0, 50, size, 6, "r")
+    repeat([".w.w.", "wwwww", ".www.", "..w.."], 51, "w", 7, shift=1)
+    return canvas.rows()
+
+
+def poinsettia():
+    """A red poinsettia in full bloom."""
+    size = 52
+    canvas = Canvas(size, size, "W")
+    sprinkle(canvas, 44, "Y", "W", seed=13)
+    cx = cy = 26
+
+    def ring(count, distance, length, wide, key, vein, start):
+        for index in range(count):
+            degrees = start + index * 360 / count
+            turn = math.radians(degrees)
+            leaf(canvas, cx + distance * math.cos(turn), cy + distance * math.sin(turn), length, wide, degrees, key,
+                 vein=vein)
+
+    ring(6, 16.5, 17, 9, "G", "g", 30)
+    ring(6, 12, 22, 10, "R", "r", 0)
+    ring(6, 8.5, 15, 8, "r", "R", 30)
+    ring(5, 5, 8, 4.6, "p", "r", 18)
+    canvas.circle(cx, cy, 3.0, "y")
+    canvas.dots([(24, 24), (27, 25), (25, 27), (27, 27), (25, 25)], "g")
+    return canvas.rows()
+
+
+def jingle_bells():
+    """Two golden bells tied up with holly and a red bow."""
+    size = 48
+    canvas = Canvas(size, size, "L")
+    sprinkle(canvas, 36, "w", "L", seed=14)
+    note = sprite(["..nn", "..n.", "..n.", "nnn.", "nnn."])
+    for column, row in [(3, 27), (41, 5), (5, 5), (42, 40)]:
+        canvas.stamp(note, column, row)
+    leaf(canvas, 11, 9, 13, 5.6, 20, "G", vein="g")
+    leaf(canvas, 37, 9, 13, 5.6, -20, "G", vein="g")
+    leaf(canvas, 24, 5, 10, 5, 90, "G", vein="g")
+
+    def bell(cx, top, tall, lean):
+        for row in range(top, top + tall):
+            along = (row - top + 0.5) / tall
+            half = 2.6 + 6.6 * along ** 0.55 + (2.2 if along > 0.86 else 0)
+            centre = cx + lean * (row - top)
+            for column in range(size):
+                offset = column + 0.5 - centre
+                if abs(offset) <= half:
+                    key = "y"
+                    if -half * 0.75 < offset < -half * 0.45:
+                        key = "Y"
+                    if offset > half * 0.55:
+                        key = "a"
+                    if along > 0.86:
+                        key = "o"
+                    canvas.put(column, row, key)
+        canvas.circle(cx + lean * tall, top + tall + 1.2, 2.4, "O")
+
+    bell(20, 16, 24, -0.25)
+    bell(28, 16, 24, 0.25)
+    bow(canvas, 24, 13, 8, "r", "R")
+    for cx, cy in [(19, 6.5), (29, 6.5), (24, 8.5)]:
+        canvas.circle(cx, cy, 1.4, "r")
+    return canvas.rows()
+
+
+def hot_cocoa():
+    """A mug of hot chocolate with whipped cream, marshmallows and a candy cane."""
+    width, height = 48, 52
+    canvas = Canvas(width, height, "B")
+    sprinkle(canvas, 30, "s", "B", seed=15, bottom=40)
+    for row in range(41, height):   # a gingham cloth
+        for column in range(width):
+            canvas.put(column, row, "wlg"[column // 3 % 2 + (row - 41) // 3 % 2])
+    for row in range(3, 14):   # steam
+        canvas.put(round(8 + 1.5 * math.sin(row / 1.5)), row, "S")
+    for row in range(1, 10):
+        canvas.put(round(14 + 1.5 * math.sin(row / 1.5 + 2)), row, "S")
+    canvas.ellipse(22, 43.5, 17, 3.2, "X")
+    canvas.ellipse(22, 43, 14, 2.2, "w")
+
+    # The mug, with its handle and a heart on the front.
+    canvas.fill(lambda x, y: 4.2 <= math.hypot(x - 33.5, y - 31) <= 7 and x >= 33, "r")
+    canvas.polygon([(11, 22), (33, 22), (33, 39), (30, 42), (14, 42), (11, 39)], "r")
+    canvas.rect(31, 26, 2, 12, "R")
+    canvas.rect(11, 25, 22, 1, "w")
+    canvas.rect(11, 38, 22, 1, "w")
+    canvas.stamp(sprite([".ww.ww.", "wwwwwww", "wwwwwww", ".wwwww.", "..www..", "...w..."]), 18, 29)
+    canvas.ellipse(22, 22, 11, 2.6, "H")
+
+    # A candy cane, then the cream piled on top.
+    candy_stick(canvas, [(29, 21), (34, 8), (33, 5), (30.5, 4), (28.5, 6)], 2.2)
+    canvas.ellipse(22, 19.5, 9, 4, "w")
+    canvas.circle(21, 15, 4.2, "w")
+    canvas.circle(22.5, 11.5, 2.4, "w")
+    canvas.line(15, 20, 27, 18, "X")
+    canvas.line(18, 15, 24, 14, "X")
+    canvas.dots([(20, 17), (24, 16), (18, 21), (25, 21), (21, 12)], "h")
+    canvas.rect(13, 20, 3, 2, "P")
+    canvas.rect(26, 19, 3, 2, "P")
+    canvas.rect(21, 20, 3, 2, "P")
+
+    # A gingerbread man and two marshmallows on the side.
+    canvas.stamp(GINGERBREAD_MAN, 39, 40)
+    canvas.rect(3, 45, 3, 2, "P")
+    canvas.rect(7, 47, 3, 2, "P")
+    return canvas.rows()
+
+
+def christmas_cookies():
+    """A tray of iced Christmas cookies."""
+    size = 52
+    canvas = Canvas(size, size, "r")
+    canvas.fill(lambda x, y: (int(x) // 2 + int(y) // 2) % 2 == 0, "w")
+    canvas.rect(2, 2, 48, 48, "d")
+    canvas.rect(3, 3, 46, 46, "x")
+    canvas.rect(5, 5, 42, 42, "W")
+
+    def place(across, down):
+        return 12.5 + across * 14, 12.5 + down * 14
+
+    # Star.
+    cx, cy = place(0, 0)
+    for outer, key in [(7.0, "a"), (4.9, "y")]:
+        points = []
+        for index in range(10):
+            radius = outer if index % 2 == 0 else outer * 0.46
+            turn = math.radians(-90 + index * 36)
+            points.append((cx + radius * math.cos(turn), cy + 0.6 + radius * math.sin(turn)))
+        canvas.polygon(points, key)
+    canvas.dots([(12, 11), (11, 13), (13, 14)], "r")
+
+    # Fir tree.
+    cx, cy = place(1, 0)
+    for scale, key in [(1.0, "a"), (0.68, "g")]:
+        canvas.polygon([(cx + dx * scale, cy + 0.4 + dy * scale) for dx, dy in [
+            (0, -7), (3.4, -2.2), (1.8, -2.2), (5, 2), (3, 2), (6.6, 5.6), (-6.6, 5.6), (-3, 2), (-5, 2), (-1.8, -2.2),
+            (-3.4, -2.2)]], key)
+    canvas.dots([(26, 10), (25, 13), (28, 14)], "r")
+    canvas.dots([(27, 11), (24, 15), (27, 16)], "y")
+
+    # Gingerbread man.
+    cx, cy = place(2, 0)
+    canvas.stamp(sprite([
+        "....hhh....",
+        "...hhhhh...",
+        "...hdhdh...",
+        "...hhhhh...",
+        "....hrh....",
+        ".hhhhhhhhh.",
+        "hhhhhrhhhhh",
+        "ww.hhhhh.ww",
+        "...hhrhh...",
+        "...hhhhh...",
+        "..hhh.hhh..",
+        "..www.www..",
+    ]), int(cx) - 5, int(cy) - 6)
+
+    # Candy cane.
+    cx, cy = place(0, 1)
+    cane = [(cx + 2.5, cy + 6), (cx + 2.5, cy - 2), (cx + 1.3, cy - 4.4), (cx - 1.2, cy - 5.2), (cx - 3.4, cy - 3.6),
+            (cx - 3.6, cy - 1)]
+    stroke(canvas, cane, 4.6, "a")
+    candy_stick(canvas, cane, 2.6, band=2.2)
+
+    # Bell.
+    cx, cy = place(1, 1)
+    for scale, key in [(1.0, "a"), (0.7, "b")]:
+        canvas.polygon([(cx + dx * scale, cy - 0.4 + dy * scale) for dx, dy in [
+            (-1.6, -6.4), (1.6, -6.4), (4.2, -1), (4.8, 3), (7, 5), (-7, 5), (-4.8, 3), (-4.2, -1)]], key)
+    canvas.circle(cx, cy + 5.6, 1.6, "a")
+    canvas.rect(int(cx) - 2, int(cy), 5, 1, "w")
+    canvas.put(int(cx), int(cy) + 5, "y")
+    canvas.put(int(cx), int(cy) + 6, "y")
+
+    # Snowflake.
+    cx, cy = place(2, 1)
+    canvas.circle(cx, cy, 6.6, "a")
+    canvas.circle(cx, cy, 5.2, "S")
+    for reach in range(-4, 5):
+        canvas.put(int(cx) + reach, int(cy), "w")
+        canvas.put(int(cx), int(cy) + reach, "w")
+        if abs(reach) <= 3:
+            canvas.put(int(cx) + reach, int(cy) + reach, "w")
+            canvas.put(int(cx) + reach, int(cy) - reach, "w")
+
+    # Heart.
+    cx, cy = place(0, 2)
+    for scale, key in [(5.7, "a"), (4.2, "p")]:
+        def inside(x, y, scale=scale):
+            u, v = (x - cx) / scale, (cy + 0.6 - y) / scale + 0.1
+            return (u * u + v * v - 1) ** 3 - u * u * v ** 3 <= 0
+        canvas.fill(inside, key)
+    canvas.dots([(10, 39), (14, 39), (12, 41), (11, 37), (14, 37)], "w")
+
+    # Stocking.
+    cx, cy = place(1, 2)
+    canvas.stamp(sprite([
+        "..aaaaaa...",
+        "..awwwwa...",
+        "..awwwwa...",
+        "..arrrra...",
+        "..arrrra...",
+        "..arrrra...",
+        "..arrrraaa.",
+        "..arrrrrraa",
+        "..arrrrrrra",
+        "..aarrrrrra",
+        "...aaaaaaaa",
+    ]), int(cx) - 6, int(cy) - 5)
+
+    # Wreath.
+    cx, cy = place(2, 2)
+    canvas.fill(lambda x, y: 1.4 <= math.hypot(x - cx, y - cy) <= 6.6, "a")
+    canvas.fill(lambda x, y: 2.5 <= math.hypot(x - cx, y - cy) <= 5.4, "g")
+    canvas.dots([(40, 36), (44, 38), (43, 43), (37, 42), (36, 38)], "r")
+    canvas.rect(39, 44, 3, 1, "r")
+    return canvas.rows()
+
+
+def snowflake():
+    """One big snow crystal, the same from every side."""
+    size = 56
+    half = size // 2
+    canvas = Canvas(size, size, "n")
+    for row in range(size):
+        for column in range(size):
+            dx = abs(column - half + 0.5) - 0.5   # 0, 1, 2 ... counting out from the middle
+            dy = abs(row - half + 0.5) - 0.5
+            a, b = int(max(dx, dy)), int(min(dx, dy))   # every eighth of the picture folds onto one
+            far = math.hypot(dx + 0.5, dy + 0.5)
+            ring = max(a, (a + b) * 0.7071)
+            key = "n" if far > 25 else "B" if far > 16 else "b"
+            if abs(a - 22) + abs(b - 10) <= 1:
+                key = "X"
+            if abs(ring - 11) < 0.8:
+                key = "s"
+            if b == a - 9 and 1 <= b <= 6 or b == a - 15 and 1 <= b <= 5 or b == a - 20 and 1 <= b <= 3:
+                key = "w"
+            if b in (9, 14) and b < a <= b + 4:
+                key = "S"
+            if a - b <= 1 and a <= 18:
+                key = "S"
+            if a - b <= 1 and 18 < a <= 20:
+                key = "u"
+            if b == 0 and a <= 25:
+                key = "w"
+            if abs(a - 25) + b <= 2:
+                key = "u"
+            if ring <= 4:
+                key = "w"
+            if ring <= 2:
+                key = "t"
+            canvas.put(column, row, key)
+    return canvas.rows()
+
+
+def ornaments():
+    """Baubles hanging from a fir branch, each with its own pattern."""
+    size = 52
+    canvas = Canvas(size, size, "W")
+    for cx, cy, radius in [(5, 20, 2.6), (47, 45, 3.4), (21, 48, 2.4), (48, 16, 2.2), (4, 44, 2.6), (30, 22, 2.0)]:
+        canvas.circle(cx, cy, radius, "Y")
+
+    def bauble(cx, cy, radius, key, pattern):
+        top = int(cy - radius)
+        canvas.rect(int(cx), 5, 1, top - 6, "h")
+        canvas.rect(int(cx) - 1, top - 1, 3, 2, "x")
+        for row in range(size):
+            for column in range(size):
+                dx, dy = column + 0.5 - cx, row + 0.5 - cy
+                if math.hypot(dx, dy) <= radius:
+                    canvas.put(column, row, pattern(dx, dy) or key)
+        canvas.rect(int(cx - radius * 0.5), int(cy - radius * 0.6), 2, 1, "w")
+
+    def banded(dx, dy):
+        if abs(dy) <= 2.5:
+            return "r" if int(dx + 40) % 4 == 0 and abs(dy) < 0.6 else "w"
+        return "y" if 3 < abs(dy) < 4 else None
+
+    def zigzag(dx, dy):
+        wave = abs((dx + 40) % 6 - 3) - 1.5
+        return "o" if abs(dy - wave) < 1 else "r" if abs(dy - wave - 4) < 0.6 else None
+
+    bauble(12.5, 31.5, 9, "r", banded)
+    bauble(30.5, 38.5, 10, "b", lambda dx, dy: "s" if int(dx + dy + 60) % 6 < 2 else None)
+    bauble(43.5, 28.5, 7.5, "y", zigzag)
+    bauble(22.5, 17.5, 4.5, "p", lambda dx, dy: "P" if abs(dy) < 1.1 else None)
+    bauble(37.5, 15.5, 4.2, "t", lambda dx, dy: "w" if int(dx + 20) % 3 == 0 and int(dy + 20) % 3 == 0 else None)
+
+    # The branch across the top.
+    for column in range(-2, size + 5):
+        top = round(4 + 1.5 * math.sin(column / 6.0))
+        key = "G" if column // 2 % 2 else "g"
+        canvas.line(column, top, column - 4, top + 5 + column % 3, key)
+        canvas.line(column, top, column - 3, top - 4, key)
+    for column in range(size):
+        canvas.put(column, round(4 + 1.5 * math.sin(column / 6.0)), "h")
+    return canvas.rows()
+
+
+def stocking():
+    """A Christmas stocking with a teddy bear and a candy cane peeping out."""
+    canvas = Canvas(24, 28, "S")
+    sprinkle(canvas, 14, "w", "S", seed=16)
+    canvas.dots([(7, 1), (8, 1), (11, 1), (12, 1)], "h")   # teddy
+    canvas.circle(10, 4.5, 3.1, "h")
+    canvas.dots([(8, 4), (11, 4)], "k")
+    canvas.rect(8, 5, 4, 2, "e")
+    canvas.dots([(9, 5), (10, 5)], "k")
+    candy_stick(canvas, [(15, 9), (15, 3.5), (16.5, 1.6), (18.6, 2.6)], 1.8, band=1.6)
+    canvas.rect(15, 5, 2, 3, "y")   # loop to hang it by
+    canvas.rect(6, 11, 10, 9, "r")
+    canvas.rect(6, 19, 13, 6, "r")
+    canvas.circle(18.5, 22, 3.05, "g")
+    canvas.rect(6, 22, 3, 3, "g")
+    canvas.rect(6, 13, 10, 1, "g")
+    canvas.rect(6, 17, 10, 1, "g")
+    canvas.dots([(7, 15), (10, 15), (13, 15), (11, 21), (14, 22), (12, 23)], "y")
+    canvas.rect(5, 7, 12, 4, "w")
+    canvas.dots([(6, 10), (9, 10), (12, 10), (15, 10)], "X")
+    return canvas.rows()
+
+
+def candy_cane():
+    """A candy cane tied with a green bow, and a peppermint."""
+    canvas = Canvas(24, 28, "L")
+    sprinkle(canvas, 12, "w", "L", seed=17)
+    candy_stick(canvas, [(9, 25.5), (9, 9), (10.5, 5.5), (13.5, 4), (16.5, 5.5), (18, 9), (18, 12)], 3.6, band=2.6)
+    bow(canvas, 9, 16, 5, "g", "G")
+
+    def swirl(x, y):
+        return math.hypot(x - 17.5, y - 21.5) <= 3.6
+    canvas.polygon([(13.5, 21.5), (11, 19.5), (11, 23.5)], "P")
+    canvas.polygon([(21.5, 21.5), (24, 19.5), (24, 23.5)], "P")
+    canvas.fill(swirl, "w")
+    canvas.fill(lambda x, y: swirl(x, y) and int((math.degrees(math.atan2(y - 21.5, x - 17.5)) + 360) / 45) % 2 == 0,
+                "r")
+    return canvas.rows()
+
+
+def gingerbread_man():
+    """A gingerbread man with icing cuffs, buttons and a bow tie."""
+    canvas = Canvas(12, 28, "P")   # the left half; the right half mirrors it
+    sprinkle(canvas, 7, "w", "P", seed=19)
+    stroke(canvas, [(10, 14.5), (3, 12.5)], 3.6, "h")    # arm
+    stroke(canvas, [(10.5, 20), (7.5, 25)], 4.0, "h")    # leg
+    canvas.rect(8, 11, 4, 11, "h")
+    canvas.circle(12, 6.5, 5.3, "h")
+    canvas.dots([(2, 11), (3, 12), (2, 13), (3, 14)], "w")
+    canvas.dots([(5, 25), (6, 24), (7, 25), (8, 24), (9, 25)], "w", over="h")
+    canvas.rect(9, 5, 1, 2, "k")
+    canvas.dots([(7, 8), (8, 8)], "p")
+    canvas.dots([(10, 9), (11, 10)], "w")
+    canvas.dots([(9, 11), (9, 12), (9, 13), (10, 12), (11, 12)], "r")
+    canvas.rect(11, 15, 1, 2, "g")
+    canvas.rect(11, 19, 1, 2, "y")
+    return canvas.rows(mirror=True)
+
+
 PICTURES = [
     # id, title, category, rows
     ("cat", "Cat", "animals", CAT),
@@ -3429,8 +4656,32 @@ PICTURES = [
     ("mandala", "Mandala", "fun", mandala()),
     ("dragon", "Dragon", "fun", dragon()),
     ("ferris-wheel", "Ferris Wheel", "fun", ferris_wheel()),
-    ("christmas-tree", "Christmas Tree", "fun", christmas_tree()),
     ("quilt", "Patchwork Quilt", "fun", quilt()),
+    ("christmas-tree", "Christmas Tree", "christmas", christmas_tree()),
+    ("stocking", "Stocking", "christmas", stocking()),
+    ("candy-cane", "Candy Cane", "christmas", candy_cane()),
+    ("gingerbread-man", "Gingerbread", "christmas", gingerbread_man()),
+    ("santa", "Santa", "christmas", santa()),
+    ("reindeer", "Reindeer", "christmas", reindeer()),
+    ("snowman", "Snowman", "christmas", snowman()),
+    ("wreath", "Wreath", "christmas", wreath()),
+    ("fireplace", "Fireplace", "christmas", fireplace()),
+    ("santas-sleigh", "Santa's Sleigh", "christmas", santas_sleigh()),
+    ("nutcracker", "Nutcracker", "christmas", nutcracker()),
+    ("elf", "Elf", "christmas", elf()),
+    ("presents", "Presents", "christmas", presents()),
+    ("santa-penguin", "Santa Penguin", "christmas", penguin()),
+    ("snow-globe", "Snow Globe", "christmas", snow_globe()),
+    ("christmas-train", "Christmas Train", "christmas", christmas_train()),
+    ("cozy-cabin", "Cozy Cabin", "christmas", cozy_cabin()),
+    ("angel", "Angel", "christmas", angel()),
+    ("christmas-sweater", "Sweater", "christmas", christmas_sweater()),
+    ("poinsettia", "Poinsettia", "christmas", poinsettia()),
+    ("jingle-bells", "Jingle Bells", "christmas", jingle_bells()),
+    ("hot-cocoa", "Hot Cocoa", "christmas", hot_cocoa()),
+    ("christmas-cookies", "Cookies", "christmas", christmas_cookies()),
+    ("snowflake", "Snowflake", "christmas", snowflake()),
+    ("ornaments", "Ornaments", "christmas", ornaments()),
 ]
 
 

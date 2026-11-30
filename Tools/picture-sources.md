@@ -1,12 +1,12 @@
 # Pictures converted from public-domain images
 
-Most bundled pictures are drawn in `Tools/make-pictures.py`. The fifty below were
-converted from photographs, paintings, prints and posters instead, so they can be
+Most bundled pictures are drawn in `Tools/make-pictures.py`. The fifty-six below were
+converted from photographs, paintings, prints, posters and old Christmas cards instead, so they can be
 much larger and use many more colors than anything drawn by hand.
 
 Every source is in the **public domain**: a work of the U.S. government, a
-painting or print whose artist died long ago, or a photo its photographer
-released. Each was checked on Wikimedia Commons when it was added, most recently
+painting, print or card whose artist died long ago or that was published before
+1931, or a photo its photographer released. Each was checked on Wikimedia Commons when it was added, most recently
 on 2026-11-30 (license "Public domain", copyrighted: false). Images under any license, Creative Commons included, are not
 used.
 
@@ -62,6 +62,12 @@ used.
 | Seaside Town | `puzzle-seaside-town.json` | Roger Broders, *Villers-sur-Mer en Normandie* poster (c. 1920), the view across the bay at the top | artist died 1953; published before 1931 | [Commons](https://commons.wikimedia.org/wiki/File:Villers_s-Mer_en_Normandie_-_affiche_-_Roger_Broders_-_btv1b90141873.jpg) |
 | Color Squares | `puzzle-color-squares.json` | Paul Klee, *Flora on Sand* (1927) | artist died 1940 | [Commons](https://commons.wikimedia.org/wiki/File:Paul-klee-flora-on-sand.jpg) |
 | Wee Willie Winkie | `puzzle-wee-willie-winkie.json` | *Wee Willie Winkie runs through the town…*, WPA library poster (1940) | U.S. government work (WPA) | [Commons](https://commons.wikimedia.org/wiki/File:Wee_Willie_Winkie_runs_through_the_town_..._to_count_the_many_children_reading_library_books_LCCN98509697.jpg) |
+| Santa's Airship | `puzzle-santas-airship.json` | Ellen Clapsaddle, Christmas postcard of Santa delivering presents by airship (1909) | artist died 1934 | [Commons](https://commons.wikimedia.org/wiki/File:Zeppelin_Christmas_postcard_1909.jpg) |
+| Santa's Visit | `puzzle-father-christmas.json` | *God Jul* postcard of Santa in a green robe with two children (1910s), artist unknown | published in the 1910s, before 1931 | [Commons](https://commons.wikimedia.org/wiki/File:Santa_green_robe,_brown_fur_trim,_basket_full_of_toys,_God_Fulz_(NBY_1426).jpg) |
+| Santa's Car | `puzzle-santas-motor-car.json` | Frank A. Nankivell, cover of *Puck*, Christmas 1904, Santa in the driving seat | artist died 1959; published in the United States in 1904 | [Commons](https://commons.wikimedia.org/wiki/File:Puck_Christmas_1904_-_Frank_A._Nankivell._LCCN2011645591.jpg) |
+| Cardinal | `puzzle-cardinal.json` | Northern cardinal in the snow (2013) | U.S. Fish and Wildlife Service photo | [Commons](https://commons.wikimedia.org/wiki/File:Northern_cardinal_(12345065165).jpg) |
+| Holly Sled | `puzzle-holly-sled.json` | Ellen Clapsaddle, *A Merry Christmas* postcard of a sled piled with holly (1907) | artist died 1934 | [Commons](https://commons.wikimedia.org/wiki/File:A_Merry_Christmas._(Sled_with_holly).jpg) |
+| Holly | `puzzle-holly.json` | L. Prang & Co., *Merry Christmas* card (1897), the holly sprig | published in 1897 | [Commons](https://commons.wikimedia.org/wiki/File:Merry_Christmas_card,_1897.jpg) |
 
 ## These files are not regenerated
 

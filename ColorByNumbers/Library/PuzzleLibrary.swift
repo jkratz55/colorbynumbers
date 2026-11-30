@@ -22,6 +22,7 @@ final class PuzzleLibrary {
         PuzzleCategory(id: "vehicles", title: "Things That Go", symbol: "car.fill"),
         PuzzleCategory(id: "nature", title: "Outdoors", symbol: "leaf.fill"),
         PuzzleCategory(id: "fun", title: "Just for Fun", symbol: "sparkles"),
+        PuzzleCategory(id: "christmas", title: "Christmas", symbol: "gift.fill"),
     ]
 
     /// Easiest first, then by title.
